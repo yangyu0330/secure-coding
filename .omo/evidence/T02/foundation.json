@@ -1,0 +1,113 @@
+{
+  "task": "T02 secure application foundation",
+  "recorded_at": "2026-07-24T03:10:00+09:00",
+  "baseline": {
+    "scenario": "Instructor starter remains characterizable before intentional replacement",
+    "command": "uv run --with flask --with flask-socketio --with pytest python -m pytest tests/test_starter_characterization.py -q -p no:cacheprovider",
+    "observable": "2 passed; anonymous GET / returned 200 and AST found one literal starter secret",
+    "artifact": ".omo/evidence/T02/foundation.json"
+  },
+  "red": {
+    "scenario": "Starter must not retain a literal application secret",
+    "command": "uv run --no-cache --with pytest python -m pytest tests/test_foundation_red.py -q -p no:cacheprovider",
+    "observable": "1 failed because AST found the literal secret value in starter app.py",
+    "artifact": ".omo/evidence/T02/foundation.json"
+  },
+  "green": {
+    "scenario": "Secure factory, configuration, Argon2, constraints, session hooks, headers, health, and characterization",
+    "command": "uv run --frozen pytest tests/test_foundation_config.py tests/test_foundation_models.py tests/test_starter_characterization.py -q -p no:cacheprovider",
+    "observable": "16 passed",
+    "artifact": ".omo/evidence/T02/foundation.json"
+  },
+  "verify": [
+    {
+      "command": "uv sync --all-groups --frozen",
+      "observable": "69 packages installed from uv.lock; exit 0"
+    },
+    {
+      "command": "uv run ruff format --check .",
+      "observable": "22 files already formatted; exit 0"
+    },
+    {
+      "command": "uv run ruff check .",
+      "observable": "All checks passed"
+    },
+    {
+      "command": "uv run basedpyright",
+      "observable": "0 errors, 13 warnings from incomplete Flask extension stubs and dynamic framework APIs"
+    },
+    {
+      "command": "uv run pytest tests/test_foundation*.py tests/test_starter_characterization.py -q",
+      "observable": "16 passed under Git Bash glob expansion"
+    },
+    {
+      "command": "uv run pytest --cov=marketplace --cov-report=term-missing -p no:cacheprovider",
+      "observable": "16 passed; 94% branch-aware coverage"
+    },
+    {
+      "command": "uv run bandit -r marketplace -ll",
+      "observable": "No issues identified; 0 skipped findings"
+    },
+    {
+      "command": "PYTHONUTF8=1 uv run pip-audit",
+      "observable": "No known vulnerabilities found"
+    },
+    {
+      "command": "uv lock --check",
+      "observable": "Resolved 70 packages; exit 0"
+    },
+    {
+      "command": "flask --app app db upgrade; flask --app app db current; flask --app app db downgrade base; flask --app app db upgrade",
+      "observable": "321173b7c45b head applied, removed, and reapplied successfully"
+    },
+    {
+      "command": "check-no-excuse-rules.py app.py marketplace tests",
+      "observable": "no violations in 20 files; largest owned Python module 82 pure LOC"
+    }
+  ],
+  "manual_qa": {
+    "server_command": "flask --app app run --port 5100 --no-debugger --no-reload",
+    "request_command": "curl -i http://127.0.0.1:5100/health",
+    "observable": {
+      "status": "HTTP/1.1 200 OK",
+      "json": {
+        "status": "healthy"
+      },
+      "headers": {
+        "Content-Security-Policy": "default-src self; object-src none; base-uri self; frame-ancestors none",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    },
+    "production_secret_probe": {
+      "command": "python -c \"from marketplace import create_app; create_app('production')\" with SECRET_KEY absent",
+      "observable": "exit 1; ConfigError: SECRET_KEY is required"
+    },
+    "artifact": ".omo/evidence/T02/foundation.json"
+  },
+  "adversarial": {
+    "malformed_config": "Unknown environment and missing production secret raise ConfigError; covered by typed parser and test",
+    "database_constraints": "Normalized username uniqueness, nonnegative balance, and chat kind-recipient invariant reject commits",
+    "dirty_worktree": "Unowned design and documentation files remained unstaged and unmodified",
+    "stale_state": "Each integration test uses a fresh temporary SQLite database",
+    "hung_command": "Server readiness uses bounded curl attempts; dependency and audit commands use bounded timeouts",
+    "flaky_uuid_time": "UUID uniqueness test passed in repeated full suites; assertions do not depend on wall-clock values",
+    "misleading_output": "HTTP result was verified by curl body and headers; migration state was verified by Alembic current",
+    "repeated_interruption": "Migration upgrade-downgrade-upgrade round trip is deterministic",
+    "cancel_resume": "uv.lock and frozen sync provide deterministic continuation",
+    "external_prompt_injection": "N/A: foundation consumes no external prompt or retrieved content"
+  },
+  "cleanup": {
+    "server_exited": true,
+    "port_5100_closed": true,
+    "runtime_artifacts": "qa-tmp, instance, .venv, coverage, and caches are ignored by repository policy",
+    "observable": "server process exited and netstat reported no LISTENING socket on port 5100"
+  },
+  "risks": [
+    "basedpyright reports 13 non-blocking warnings caused by missing Flask-Login and Flask-WTF stubs plus framework-dynamic APIs",
+    "Alembic-generated Python is excluded from Ruff rules while the hand-written application and tests pass Ruff ALL",
+    "PowerShell does not expand the requested pytest glob, so an explicit-file equivalent was used and the Bash-expanded command is separately verified"
+  ]
+}
