@@ -1,3 +1,8 @@
+﻿# Instructor starter ignore entries
+*.db
+*.pptx
+__pycache__
+
 # Local orchestration and course/submission material
 .omo/
 .codegraph/
@@ -10,7 +15,6 @@ submission/
 !.env.example
 
 # Local databases and uploads
-*.db
 *.sqlite
 *.sqlite3
 instance/
