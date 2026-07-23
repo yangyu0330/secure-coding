@@ -1,0 +1,5 @@
+# Application Python remains normalized to LF.
+*.py text eol=lf
+
+# Preserve the instructor starter's exact provenance blob.
+/helloworld.py -text
