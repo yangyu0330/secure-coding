@@ -1,0 +1,41 @@
+# Local orchestration and course/submission material
+.omo/
+.codegraph/
+course-materials/
+submission/
+
+# Secrets and runtime configuration (.env.example is intentionally tracked)
+.env
+.env.*
+!.env.example
+
+# Local databases and uploads
+*.db
+*.sqlite
+*.sqlite3
+instance/
+uploads/
+media/
+
+# Python virtual environments, caches, and test output
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Logs, build artifacts, and QA scratch files
+*.log
+logs/
+build/
+dist/
+*.egg-info/
+qa-tmp/
+tmp/
+.tmp/
