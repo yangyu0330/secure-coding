@@ -1,33 +1,39 @@
 {% extends "base.html" %}
 {% block title %}채팅{% endblock %}
 {% block content %}
-<section aria-labelledby="chat-title">
-  <h1 id="chat-title">채팅</h1>
-  <div>
-    <label for="chat-scope">대화 종류</label>
-    <select id="chat-scope" data-chat-scope>
+<section class="page-shell" aria-labelledby="chat-title">
+  <div class="page-heading"><p class="page-heading__eyebrow">안전한 대화</p><h1 id="chat-title">채팅</h1></div>
+  <div class="showcase-grid showcase-grid--two">
+    <div class="field">
+    <label class="field__label" for="chat-scope">대화 종류</label>
+    <select class="field__control" id="chat-scope" data-chat-scope>
       <option value="global">전체 채팅</option>
       <option value="direct">1:1 채팅</option>
     </select>
-    <label for="chat-recipient">대화 상대</label>
-    <select id="chat-recipient" data-chat-recipient disabled>
+    </div>
+    <div class="field">
+    <label class="field__label" for="chat-recipient">대화 상대</label>
+    <select class="field__control" id="chat-recipient" data-chat-recipient disabled>
       <option value="">사용자를 선택하세요</option>
       {% for peer in peers %}
         <option value="{{ peer.id }}">{{ peer.username }}</option>
       {% endfor %}
     </select>
-    <button type="button" data-chat-history>기록 불러오기</button>
+    </div>
+    <div class="button-row"><button class="button" type="button" data-chat-history>기록 불러오기</button></div>
   </div>
   <p data-chat-status role="status" aria-live="polite"></p>
   <ol data-chat-messages aria-live="polite"></ol>
-  <form data-chat-form>
-    <label for="chat-body">메시지</label>
-    <input id="chat-body" name="body" maxlength="500" required autocomplete="off">
-    <button type="submit">보내기</button>
+  <form class="chat-compose" data-chat-form>
+    <div class="field">
+      <label class="field__label" for="chat-body">메시지</label>
+      <input class="field__control" id="chat-body" name="body" maxlength="500" required autocomplete="off">
+    </div>
+    <button class="button button--primary" type="submit">보내기</button>
   </form>
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="/socket.io/socket.io.js" defer></script>
-<script src="/static/js/chat.js" defer></script>
+<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
 {% endblock %}

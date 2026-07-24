@@ -1,0 +1,15 @@
+Socket.IO JavaScript client
+===========================
+
+Package: socket.io-client
+Version: 4.8.1
+License: MIT (see socket.io.LICENSE.txt)
+Upstream: https://github.com/socketio/socket.io/tree/main/packages/socket.io-client
+Package source: https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.1.tgz
+Registry integrity: sha512-hJVXfu3E28NmzGk8o1sHhN3om52tRvwYeidbj7xKy2eIIse5IoKX3USlS6Tqt3BHAtflLIkCQBkzVrEEfWUyYQ==
+Package SHA-256: e39a4baa07488a5cfe10de424bc8646ed897f5dbd318312a852ff74570e47e01
+Vendored file: socket.io.min.js
+Vendored file SHA-256: b0e735814f8dcfecd6cdb8a7ce95a297a7e1e5f2727a29e6f5901801d52fa0c5
+
+The runtime serves this checked-in file from the application's own static
+origin. No third-party CDN is contacted by the chat page.

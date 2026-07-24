@@ -81,13 +81,48 @@ def test_chat_page_when_authenticated_loads_same_origin_client_without_identity_
     # Then
     assert response.status_code == 200
     body = response.get_data(as_text=True)
+    assert "/static/vendor/socket.io.min.js" in body
     assert "/static/js/chat.js" in body
+    assert "/socket.io/socket.io.js" not in body
     assert "sender" not in body.casefold()
     assert "data-chat-scope" in body
     assert "data-chat-recipient" in body
     assert f'value="{bob_id}"' in body
     assert f'value="{alice_id}"' not in body
     assert f'value="{suspended_id}"' not in body
+
+
+def test_chat_page_when_real_factory_is_used_renders_registered_template(app: Flask) -> None:
+    # Given
+    assert "chat" in app.blueprints
+    with app.app_context():
+        alice = User.with_password("FactoryAlice", "valid-password")
+        bob = User.with_password("FactoryBob", "valid-password")
+        db.session.add_all([alice, bob])
+        db.session.commit()
+        alice_id = alice.id
+    client = app.test_client()
+    _login(client, alice_id)
+
+    # When
+    response = client.get("/chat")
+
+    # Then
+    assert response.status_code == 200
+    assert response.mimetype == "text/html"
+    assert b"data-chat-scope" in response.data
+    assert b"FactoryBob" in response.data
+
+
+def test_chat_socket_io_client_asset_is_served_locally_as_javascript(app: Flask) -> None:
+    # When
+    response = app.test_client().get("/static/vendor/socket.io.min.js")
+
+    # Then
+    assert response.status_code == 200
+    assert response.mimetype in {"application/javascript", "text/javascript"}
+    assert b"Socket.IO v4.8.1" in response.data
+    assert b"function" in response.data
 
 
 def test_chat_client_when_loaded_supports_direct_history_and_uses_text_only_dom_sinks() -> None:
