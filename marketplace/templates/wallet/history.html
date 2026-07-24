@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}데모 포인트 내역{% endblock %}
+{% block content %}
+<section class="showcase" aria-labelledby="wallet-title">
+  <div class="showcase__intro">
+    <p class="showcase__eyebrow">데모 포인트</p>
+    <h1 id="wallet-title">송금 내역</h1>
+    <p>현재 잔액: <strong>{{ "{:,}".format(balance) }}</strong> 포인트</p>
+    <a class="button button--primary" href="{{ url_for('wallet.transfer_form') }}">포인트 송금</a>
+  </div>
+  {% if transfers %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">구분</th><th scope="col">상대방</th><th scope="col">포인트</th><th scope="col">일시</th></tr></thead>
+        <tbody>
+          {% for transfer in transfers %}
+            <tr>
+              <td>{{ "보냄" if transfer.direction.value == "SENT" else "받음" }}</td>
+              <td>{{ transfer.counterparty }}</td>
+              <td>{{ "{:,}".format(transfer.amount) }}</td>
+              <td><time datetime="{{ transfer.created_at }}">{{ transfer.created_at }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">아직 송금 내역이 없습니다.</p>
+  {% endif %}
+</section>
+{% endblock %}
