@@ -6,9 +6,13 @@ import logging
 import re
 from typing import Final, override
 
-SENSITIVE_PATTERN: Final = re.compile(
-    r"(?i)(password|secret|token|authorization)(\s*[=:]\s*)([^\s,;]+)"
+SENSITIVE_KEY_PATTERN: Final = (
+    r"(?i)\b([a-z0-9_]*(?:password|secret|token|authorization|session|csrf)"
 )
+SENSITIVE_VALUE_PATTERN: Final = (
+    r"[a-z0-9_]*)(\s*[=:]\s*)(?:(?:bearer|basic)\s+)?([^\s,;]+)"
+)
+SENSITIVE_PATTERN: Final = re.compile(f"{SENSITIVE_KEY_PATTERN}{SENSITIVE_VALUE_PATTERN}")
 
 
 class RedactingFilter(logging.Filter):
@@ -23,7 +27,10 @@ class RedactingFilter(logging.Filter):
 
 
 def configure_logging() -> None:
-    """Install redaction on the root logger without emitting sensitive values."""
+    """Install redaction on every configured root handler."""
     root = logging.getLogger()
-    if not any(isinstance(item, RedactingFilter) for item in root.filters):
-        root.addFilter(RedactingFilter())
+    if not root.handlers:
+        logging.basicConfig(level=logging.INFO)
+    for handler in root.handlers:
+        if not any(isinstance(item, RedactingFilter) for item in handler.filters):
+            handler.addFilter(RedactingFilter())

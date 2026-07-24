@@ -16,10 +16,12 @@ def test_production_when_secret_is_missing_fails_closed(monkeypatch: pytest.Monk
         create_app("production")
 
 
-def test_production_when_created_enables_secure_cookies_and_hsts() -> None:
+def test_production_when_created_enables_secure_cookies_and_hsts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # Given
+    monkeypatch.setenv("SECRET_KEY", "production-environment-secret")
     overrides: RuntimeOverrides = {
-        "SECRET_KEY": "production-test-only-secret",
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
     }
 
@@ -34,10 +36,13 @@ def test_production_when_created_enables_secure_cookies_and_hsts() -> None:
 
 
 @pytest.mark.parametrize("environment", ["testing", "development"])
-def test_nonproduction_when_serving_response_omits_hsts(environment: str) -> None:
+def test_nonproduction_when_serving_response_omits_hsts(
+    environment: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # Given
+    monkeypatch.setenv("SECRET_KEY", "nonproduction-environment-secret")
     overrides: RuntimeOverrides = {
-        "SECRET_KEY": "nonproduction-test-only-secret",
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
     }
     app = create_app(environment, overrides)
@@ -47,6 +52,35 @@ def test_nonproduction_when_serving_response_omits_hsts(environment: str) -> Non
 
     # Then
     assert "Strict-Transport-Security" not in response.headers
+
+
+def test_production_when_secret_override_is_supplied_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Given
+    monkeypatch.setenv("SECRET_KEY", "production-environment-secret")
+    overrides: RuntimeOverrides = {"SECRET_KEY": "literal-production-override"}
+
+    # When / Then
+    with pytest.raises(ConfigError, match="environment"):
+        _ = create_app("production", overrides)
+
+
+def test_testing_when_secret_override_is_supplied_accepts_test_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Given
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    overrides: RuntimeOverrides = {
+        "SECRET_KEY": "test-only-override",
+        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+    }
+
+    # When
+    app = create_app("testing", overrides)
+
+    # Then
+    assert app.config["SECRET_KEY"] == overrides["SECRET_KEY"]
 
 
 def test_health_when_called_returns_hardened_healthy_response(app: Flask) -> None:

@@ -58,8 +58,11 @@ def build_config(
     }
     secret = os.getenv("SECRET_KEY")
     if overrides is not None:
+        if environment is Environment.PRODUCTION and "SECRET_KEY" in overrides:
+            raise ConfigError(detail="SECRET_KEY must come from the environment in production")
         values.update(overrides)
-        secret = overrides.get("SECRET_KEY", secret)
+        if environment is Environment.TESTING:
+            secret = overrides.get("SECRET_KEY", secret)
     if not secret:
         raise ConfigError(detail="SECRET_KEY is required")
     values["SECRET_KEY"] = secret

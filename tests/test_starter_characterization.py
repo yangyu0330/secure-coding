@@ -4,6 +4,7 @@ import ast
 import subprocess
 from pathlib import Path
 
+import pytest
 from marketplace import create_app
 from marketplace.config import RuntimeOverrides
 
@@ -27,8 +28,17 @@ def test_root_when_anonymous_returns_success() -> None:
 
 def test_starter_source_when_read_from_history_contains_literal_secret() -> None:
     # Given
+    repository = Path.cwd()
+    if not (repository / ".git").is_dir():
+        pytest.skip("starter provenance is verified only in a Git checkout")
     completed = subprocess.run(
-        ["git", "show", "47ae2f2:app.py"],
+        [
+            "git",
+            "-c",
+            f"safe.directory={repository}",
+            "show",
+            "47ae2f2:app.py",
+        ],
         check=True,
         capture_output=True,
         text=True,

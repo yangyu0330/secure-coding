@@ -31,12 +31,16 @@ def register_session_hooks(app: Flask) -> None:
     def reject_stale_session() -> None:
         raw_user_id = session.get("_user_id")
         raw_version = session.get("session_version")
-        if not isinstance(raw_user_id, str) or not isinstance(raw_version, int):
+        if raw_user_id is None:
+            return
+        if not isinstance(raw_user_id, str) or type(raw_version) is not int:
+            _ = logout_user()
+            session.clear()
             return
         try:
             user_id = uuid.UUID(raw_user_id)
         except ValueError:
-            logout_user()
+            _ = logout_user()
             session.clear()
             return
         user = db.session.get(User, user_id)
@@ -46,5 +50,5 @@ def register_session_hooks(app: Flask) -> None:
             and user.session_version == raw_version
         )
         if not session_is_current:
-            logout_user()
+            _ = logout_user()
             session.clear()
