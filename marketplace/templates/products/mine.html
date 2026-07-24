@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}내 상품{% endblock %}
+{% block content %}
+<h1>내 상품</h1>
+<ul>
+{% for product in products %}
+  <li>
+    <span>{{ product.title }} — {{ "판매중" if product.is_active else "삭제됨" }}</span>
+    <a href="{{ url_for('products.edit', product_id=product.id) }}">수정</a>
+    {% if product.is_active %}
+      <a href="{{ url_for('products.detail', product_id=product.id) }}">조회</a>
+      <form method="post" action="{{ url_for('products.delete', product_id=product.id) }}">
+        {{ csrf_field() }}
+        <button type="submit">삭제</button>
+      </form>
+    {% endif %}
+  </li>
+{% else %}
+  <li>등록한 상품이 없습니다.</li>
+{% endfor %}
+</ul>
+{% endblock %}

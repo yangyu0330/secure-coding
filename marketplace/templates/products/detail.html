@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ product.title }}</h1>
+  <p>{{ product.description }}</p>
+  <p>{{ product.price_points }} 포인트</p>
+  {% for suffix in ("png", "jpg") %}
+    <img src="{{ url_for('products.image', key=product.id|string + '.' + suffix) }}" alt="">
+  {% endfor %}
+</article>
+{% endblock %}

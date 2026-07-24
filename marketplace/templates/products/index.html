@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}상품 목록{% endblock %}
+{% block content %}
+<h1>상품 목록</h1>
+<form method="get">
+  <label for="q">검색</label>
+  <input id="q" name="q" maxlength="100" value="{{ query }}">
+  <button type="submit">검색</button>
+</form>
+<ul>
+{% for product in products %}
+  <li><a href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.title }}</a> — {{ product.price_points }}</li>
+{% else %}
+  <li>상품이 없습니다.</li>
+{% endfor %}
+</ul>
+{% endblock %}

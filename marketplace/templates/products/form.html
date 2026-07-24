@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}상품 등록/수정{% endblock %}
+{% block content %}
+<h1>상품 등록/수정</h1>
+{% if errors %}<p role="alert">입력값을 확인하세요.</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {{ csrf_field() }}
+  <label>제목 <input name="title" maxlength="80" required value="{{ product.title if product else '' }}"></label>
+  <label>설명 <textarea name="description" maxlength="2000" required>{{ product.description if product else '' }}</textarea></label>
+  <label>가격 <input name="price" type="number" min="1" max="1000000000" required value="{{ product.price_points if product else '' }}"></label>
+  <label>이미지 <input name="image" type="file" accept="image/jpeg,image/png"></label>
+  <button type="submit">저장</button>
+</form>
+{% endblock %}
