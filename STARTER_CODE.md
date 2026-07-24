@@ -7,4 +7,4 @@
 
 ## Security-evaluation status
 
-The starter is imported solely as the instructor baseline. Its weaknesses have **not yet been evaluated**. Any later vulnerability claim must be backed by a reproducible test and documented evidence.
+The starter was imported solely as the instructor baseline and was subsequently evaluated against the course checklist. Reproducible findings and their mitigations are recorded in `docs/security-baseline.md`, `docs/security-change-log.md`, and `docs/test-results.md`. The project does not claim a successful exploit where the evidence only establishes a missing control or design risk.

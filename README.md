@@ -37,12 +37,13 @@ uv run flask --app app run --host 127.0.0.1 --port 5000
 ```powershell
 uv run pytest --cov=marketplace --cov-report=term-missing --cov-fail-under=85
 uv run ruff check .
+uv run basedpyright --level error
 uv run bandit -r marketplace -ll
 PYTHONUTF8=1 PYTHONIOENCODING=utf-8 uv run pip-audit
 uv lock --check
 ```
 
-검증 대상 코드 SHA `6882f58d3dec42ca8fda46027a2491c1a24d4292`에서 자동 검증은 143 passed, line coverage 88.36%, Ruff PASS, Bandit High/Medium/Low 0건(2,346 LOC), pip-audit 알려진 취약 의존성 0건, lock check 70 packages였다. 자세한 범위와 초기 수집/로캘 수정 기록은 [테스트 결과](docs/test-results.md)에 있다.
+검증 대상 코드 SHA `38776631064db191923942b752357c7256756bf2`에서 자동 검증은 146 passed, line coverage 88.40%, Ruff PASS, BasedPyright 오류 0건, Bandit High/Medium/Low 0건(2,381 LOC), pip-audit 알려진 취약 의존성 0건, lock check 70 packages였다. 자세한 범위와 초기 수집/로캘 수정 기록은 [테스트 결과](docs/test-results.md)에 있다.
 
 ## 보안 원칙
 
