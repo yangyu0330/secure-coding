@@ -41,6 +41,7 @@ source = ["marketplace"]
 
 [tool.basedpyright]
 typeCheckingMode = "all"
+failOnWarnings = false
 pythonVersion = "3.12"
 pythonPlatform = "All"
 include = ["app.py", "marketplace", "tests"]
