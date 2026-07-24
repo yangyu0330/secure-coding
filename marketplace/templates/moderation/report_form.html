@@ -8,7 +8,7 @@
     <p>관리자가 사실관계를 검토할 수 있도록 구체적인 사유를 작성해 주세요.</p>
   </div>
   {% if error %}<div class="alert alert--error" role="alert">{{ error }}</div>{% endif %}
-  {% if request.args.get('submitted') %}<div class="alert alert--success" role="status">report_submitted</div>{% endif %}
+  {% if request.args.get('submitted') %}<div class="alert alert--success" role="status">신고가 접수되었습니다.</div>{% endif %}
   <form class="showcase-grid" method="post" action="{{ url_for('moderation.submit_report') }}">
     {{ csrf_field() }}
     <div class="field">

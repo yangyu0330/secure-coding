@@ -1,4 +1,4 @@
-"""Atomic demo-point transfers and owner-scoped history."""
+"""원자적 데모 포인트 송금 및 소유자 범위 거래 기록."""
 
 from __future__ import annotations
 

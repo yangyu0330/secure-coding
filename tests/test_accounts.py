@@ -46,7 +46,7 @@ def _login(client: FlaskClient, username: str, password: str) -> None:
 
 
 def test_profile_when_owner_edits_bio_updates_it(auth_app: Flask, client: FlaskClient) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         user = User.with_password("Alice", "Long-password-123")
         db.session.add(user)
@@ -54,10 +54,10 @@ def test_profile_when_owner_edits_bio_updates_it(auth_app: Flask, client: FlaskC
         user_id = user.id
     _login(client, "Alice", "Long-password-123")
 
-    # When
+    # 실행
     response = client.post(f"/users/{user_id}/edit", data={"bio": "Security student"})
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with auth_app.app_context():
         stored = db.session.get(User, user_id)
@@ -66,7 +66,7 @@ def test_profile_when_owner_edits_bio_updates_it(auth_app: Flask, client: FlaskC
 
 
 def test_profile_when_other_user_edits_is_forbidden(auth_app: Flask, client: FlaskClient) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         alice = User.with_password("Alice", "Long-password-123")
         bob = User.with_password("Bob", "Long-password-456")
@@ -75,25 +75,25 @@ def test_profile_when_other_user_edits_is_forbidden(auth_app: Flask, client: Fla
         bob_id = bob.id
     _login(client, "Alice", "Long-password-123")
 
-    # When
+    # 실행
     response = client.post(f"/users/{bob_id}/edit", data={"bio": "tampered"})
 
-    # Then
+    # 확인
     assert response.status_code == 403
 
 
 def test_user_search_when_query_matches_returns_profile(
     auth_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         db.session.add(User.with_password("Alice_One", "Long-password-123"))
         db.session.commit()
 
-    # When
+    # 실행
     response = client.get("/users/search?q=alice")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     assert b"Alice_One" in response.data
 
@@ -101,13 +101,13 @@ def test_user_search_when_query_matches_returns_profile(
 def test_password_change_when_recent_reauth_is_missing_is_rejected(
     auth_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         db.session.add(User.with_password("Alice", "Long-password-123"))
         db.session.commit()
     _login(client, "Alice", "Long-password-123")
 
-    # When
+    # 실행
     response = client.post(
         "/auth/password",
         data={
@@ -117,7 +117,7 @@ def test_password_change_when_recent_reauth_is_missing_is_rejected(
         },
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/auth/reauth")
 
@@ -125,7 +125,7 @@ def test_password_change_when_recent_reauth_is_missing_is_rejected(
 def test_password_change_when_reauthenticated_rotates_hash_nonce_and_version(
     auth_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         db.session.add(User.with_password("Alice", "Long-password-123"))
         db.session.commit()
@@ -135,7 +135,7 @@ def test_password_change_when_reauthenticated_rotates_hash_nonce_and_version(
     with client.session_transaction() as client_session:
         old_nonce = client_session["nonce"]
 
-    # When
+    # 실행
     response = client.post(
         "/auth/password",
         data={
@@ -145,7 +145,7 @@ def test_password_change_when_reauthenticated_rotates_hash_nonce_and_version(
         },
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with auth_app.app_context():
         user = db.session.scalar(db.select(User).where(User.normalized_username == "alice"))
@@ -160,7 +160,7 @@ def test_password_change_when_reauthenticated_rotates_hash_nonce_and_version(
 def test_reauth_when_proof_is_older_than_ten_minutes_redirects(
     auth_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     with auth_app.app_context():
         db.session.add(User.with_password("Alice", "Long-password-123"))
         db.session.commit()
@@ -169,25 +169,25 @@ def test_reauth_when_proof_is_older_than_ten_minutes_redirects(
     clock = auth_app.extensions["auth_clock"]
     clock.instant += timedelta(minutes=10, microseconds=1)
 
-    # When
+    # 실행
     response = client.get("/auth/password")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/auth/reauth")
 
 
 def test_create_admin_when_valid_creates_admin(auth_app: Flask) -> None:
-    # Given
+    # 준비
     runner = auth_app.test_cli_runner()
 
-    # When
+    # 실행
     result = runner.invoke(
         args=["create-admin"],
         input="Root_Admin\nLong-admin-password-123\nLong-admin-password-123\n",
     )
 
-    # Then
+    # 확인
     assert result.exit_code == 0
     with auth_app.app_context():
         user = db.session.scalar(db.select(User).where(User.normalized_username == "root_admin"))
@@ -196,13 +196,13 @@ def test_create_admin_when_valid_creates_admin(auth_app: Flask) -> None:
 
 
 def test_create_admin_when_password_is_weak_refuses_it(auth_app: Flask) -> None:
-    # Given
+    # 준비
     runner = auth_app.test_cli_runner()
 
-    # When
+    # 실행
     result = runner.invoke(args=["create-admin"], input="Root_Admin\nshort\nshort\n")
 
-    # Then
+    # 확인
     assert result.exit_code != 0
     with auth_app.app_context():
         assert db.session.scalar(db.select(User)) is None

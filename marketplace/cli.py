@@ -1,4 +1,4 @@
-"""Database lifecycle CLI commands."""
+"""데이터베이스 생명주기 CLI 명령."""
 
 import click
 from flask import Flask

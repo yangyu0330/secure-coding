@@ -12,7 +12,7 @@ from marketplace.extensions import db
 
 @pytest.fixture
 def app(tmp_path: Path) -> Generator[Flask]:
-    # Given
+    # 준비
     database_path = tmp_path / "foundation.sqlite"
     overrides: RuntimeOverrides = {
         "SECRET_KEY": "test-only-secret-value",

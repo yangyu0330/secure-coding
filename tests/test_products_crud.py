@@ -16,7 +16,7 @@ from marketplace.models import Product, User, UserRole
 
 @pytest.fixture
 def products_app(tmp_path: Path) -> Generator[Flask]:
-    # Given
+    # 준비
     database_path = tmp_path / "products.sqlite"
     upload_path = tmp_path / "private-uploads"
     overrides: RuntimeOverrides = {
@@ -81,13 +81,13 @@ def add_product(
 def test_create_when_anonymous_is_rejected(
     products_client: FlaskClient,
 ) -> None:
-    # Given / When
+    # 준비 / 실행
     response = products_client.post(
         "/products/create",
         data={"title": "상품", "description": "설명", "price": "100"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 401
 
 
@@ -95,17 +95,17 @@ def test_create_when_fields_are_valid_persists_product(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "owner")
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={"title": " 새 상품 ", "description": " 상품 설명 ", "price": "1500"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with products_app.app_context():
         product = db.session.execute(db.select(Product)).scalar_one()
@@ -135,17 +135,17 @@ def test_create_when_fields_are_invalid_returns_400_and_stores_nothing(
     description: str,
     price: str,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, f"owner-{uuid.uuid4()}")
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={"title": title, "description": description, "price": price},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     with products_app.app_context():
         assert db.session.execute(db.select(Product)).scalars().all() == []
@@ -155,15 +155,15 @@ def test_public_views_when_product_is_hidden_do_not_disclose_it(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "hidden-owner")
     hidden_id = add_product(products_app, owner_id, title="숨김", active=False)
 
-    # When
+    # 실행
     list_response = products_client.get("/products/")
     detail_response = products_client.get(f"/products/{hidden_id}")
 
-    # Then
+    # 확인
     assert list_response.status_code == 200
     assert "숨김".encode() not in list_response.data
     assert detail_response.status_code == 404
@@ -173,7 +173,7 @@ def test_detail_when_description_contains_html_escapes_it(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "xss-owner")
     product_id = add_product(
         products_app,
@@ -181,10 +181,10 @@ def test_detail_when_description_contains_html_escapes_it(
         description="<img src=x onerror=alert(1)>",
     )
 
-    # When
+    # 실행
     response = products_client.get(f"/products/{product_id}")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     assert b"<img src=x" not in response.data
     assert b"&lt;img src=x onerror=alert(1)&gt;" in response.data
@@ -194,15 +194,15 @@ def test_manage_when_owner_lists_inactive_product(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "manager")
     add_product(products_app, owner_id, title="내 숨김", active=False)
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.get("/products/mine")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     assert "내 숨김".encode() in response.data
 
@@ -211,15 +211,15 @@ def test_manage_when_owner_views_active_product_exposes_edit_and_delete_actions(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "action-owner")
     product_id = add_product(products_app, owner_id)
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.get("/products/mine")
 
-    # Then
+    # 확인
     body = response.get_data(as_text=True)
     assert response.status_code == 200
     assert f"/products/{product_id}/edit" in body
@@ -233,17 +233,17 @@ def test_mutation_when_other_owner_guesses_uuid_returns_403(
     products_client: FlaskClient,
     action: str,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "real-owner")
     attacker_id = add_user(products_app, "attacker")
     product_id = add_product(products_app, owner_id)
     login(products_client, attacker_id)
     data = {"title": "탈취", "description": "변경", "price": "1"} if action == "edit" else {}
 
-    # When
+    # 실행
     response = products_client.post(f"/products/{product_id}/{action}", data=data)
 
-    # Then
+    # 확인
     assert response.status_code == 403
 
 
@@ -251,15 +251,15 @@ def test_delete_when_owner_requests_soft_deletes_product(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "deleter")
     product_id = add_product(products_app, owner_id)
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(f"/products/{product_id}/delete")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with products_app.app_context():
         stored_product = db.session.get(Product, product_id)
@@ -270,13 +270,13 @@ def test_delete_when_owner_requests_soft_deletes_product(
 def test_authorization_policy_when_admin_or_owner_is_allowed(
     products_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "policy-owner")
     admin_id = add_user(products_app, "policy-admin", admin=True)
     product_id = add_product(products_app, owner_id)
     policy_module = importlib.import_module("marketplace.products.policy")
 
-    # When / Then
+    # 실행 / 확인
     with products_app.app_context():
         product = db.session.get(Product, product_id)
         owner = db.session.get(User, owner_id)
@@ -289,15 +289,15 @@ def test_search_when_query_contains_metacharacters_is_safe_and_escaped(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "search-owner")
     add_product(products_app, owner_id, title="<script>alert(1)</script> %_'\"")
     query = "  %_'\";<script>  "
 
-    # When
+    # 실행
     response = products_client.get("/products/", query_string={"q": query})
 
-    # Then
+    # 확인
     assert response.status_code == 200
     assert b"<script>" not in response.data
     assert b"&lt;script&gt;" in response.data
@@ -308,8 +308,8 @@ def test_search_when_query_contains_metacharacters_is_safe_and_escaped(
 def test_search_when_query_exceeds_100_characters_returns_400(
     products_client: FlaskClient,
 ) -> None:
-    # Given / When
+    # 준비 / 실행
     response = products_client.get("/products/", query_string={"q": "x" * 101})
 
-    # Then
+    # 확인
     assert response.status_code == 400

@@ -43,7 +43,7 @@ def _login(client: FlaskClient, user_id: uuid.UUID, session_version: int = 1) ->
 
 @pytest.fixture
 def chat_users(app: Flask) -> ChatUsers:
-    # Given
+    # 준비
     with app.app_context():
         alice = User.with_password("Alice", "valid-password")
         bob = User.with_password("Bob", "valid-password")
@@ -66,7 +66,7 @@ def clients(
     chat_users: ChatUsers,
     clock: ManualClock,
 ) -> Generator[tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient]]:
-    # Given
+    # 준비
     register_chat_handlers(socketio, clock=clock)
     http_clients = [app.test_client() for _ in range(3)]
     for http_client, user_id in zip(
@@ -93,17 +93,17 @@ def test_connect_when_anonymous_or_suspended_is_rejected(
     chat_users: ChatUsers,
     clock: ManualClock,
 ) -> None:
-    # Given
+    # 준비
     register_chat_handlers(socketio, clock=clock)
     anonymous_http = app.test_client()
     suspended_http = app.test_client()
     _login(suspended_http, chat_users.suspended_id)
 
-    # When
+    # 실행
     anonymous = socketio.test_client(app, flask_test_client=anonymous_http)
     suspended = socketio.test_client(app, flask_test_client=suspended_http)
 
-    # Then
+    # 확인
     assert anonymous.is_connected() is False
     assert suspended.is_connected() is False
 
@@ -113,14 +113,14 @@ def test_global_when_client_supplies_sender_field_is_rejected_without_delivery_o
     chat_users: ChatUsers,
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
 ) -> None:
-    # Given
+    # 준비
     alice, bob, carol = clients
     payload = {"body": " hello everyone ", "sender": str(chat_users.carol_id)}
 
-    # When
+    # 실행
     ack = alice.emit("send_global", payload, callback=True)
 
-    # Then
+    # 확인
     assert ack == {"ok": False, "error": "invalid_payload"}
     assert alice.get_received() == []
     assert bob.get_received() == []
@@ -134,14 +134,14 @@ def test_global_when_valid_reaches_global_room_and_preserves_xss_as_text(
     chat_users: ChatUsers,
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
 ) -> None:
-    # Given
+    # 준비
     alice, bob, carol = clients
     body = "<img src=x onerror=alert(1)>"
 
-    # When
+    # 실행
     ack = alice.emit("send_global", {"body": body}, callback=True)
 
-    # Then
+    # 확인
     assert ack == {"ok": True}
     for socket_client in (alice, bob, carol):
         received = socket_client.get_received()
@@ -159,17 +159,17 @@ def test_direct_when_sent_reaches_only_sender_and_recipient(
     chat_users: ChatUsers,
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
 ) -> None:
-    # Given
+    # 준비
     alice, bob, carol = clients
 
-    # When
+    # 실행
     ack = alice.emit(
         "send_direct",
         {"body": "private", "recipient_id": str(chat_users.bob_id)},
         callback=True,
     )
 
-    # Then
+    # 확인
     assert ack == {"ok": True}
     assert [event["name"] for event in alice.get_received()] == ["chat_message"]
     assert [event["name"] for event in bob.get_received()] == ["chat_message"]
@@ -198,13 +198,13 @@ def test_message_when_schema_is_invalid_is_rejected_without_write(
     event: str,
     payload: str | list[str] | dict[str, str] | None,
 ) -> None:
-    # Given
+    # 준비
     alice, _, _ = clients
 
-    # When
+    # 실행
     ack = alice.emit(event, payload, callback=True)
 
-    # Then
+    # 확인
     assert ack == {"ok": False, "error": "invalid_payload"}
     with app.app_context():
         assert db.session.query(ChatMessage).count() == 0
@@ -215,7 +215,7 @@ def test_direct_when_recipient_is_self_missing_or_suspended_is_rejected(
     chat_users: ChatUsers,
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
 ) -> None:
-    # Given
+    # 준비
     alice, _, _ = clients
     recipient_ids = (
         chat_users.alice_id,
@@ -223,7 +223,7 @@ def test_direct_when_recipient_is_self_missing_or_suspended_is_rejected(
         chat_users.suspended_id,
     )
 
-    # When
+    # 실행
     acknowledgements = [
         alice.emit(
             "send_direct",
@@ -233,7 +233,7 @@ def test_direct_when_recipient_is_self_missing_or_suspended_is_rejected(
         for recipient_id in recipient_ids
     ]
 
-    # Then
+    # 확인
     assert acknowledgements == [
         {"ok": False, "error": "invalid_recipient"},
         {"ok": False, "error": "invalid_recipient"},
@@ -248,26 +248,26 @@ def test_message_when_sixth_arrives_in_window_is_rate_limited_without_write(
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
     clock: ManualClock,
 ) -> None:
-    # Given
+    # 준비
     alice, _, _ = clients
 
-    # When
+    # 실행
     acknowledgements = [
         alice.emit("send_global", {"body": f"message-{index}"}, callback=True)
         for index in range(6)
     ]
 
-    # Then
+    # 확인
     assert acknowledgements[:5] == [{"ok": True}] * 5
     assert acknowledgements[5] == {"ok": False, "error": "rate_limited"}
     with app.app_context():
         assert db.session.query(ChatMessage).count() == 5
 
-    # Given / When
+    # 준비 / 실행
     clock.advance(10.001)
     retry_ack = alice.emit("send_global", {"body": "after-window"}, callback=True)
 
-    # Then
+    # 확인
     assert retry_ack == {"ok": True}
 
 
@@ -276,7 +276,7 @@ def test_message_when_connected_session_becomes_suspended_is_disconnected_withou
     chat_users: ChatUsers,
     clients: tuple[SocketIOTestClient, SocketIOTestClient, SocketIOTestClient],
 ) -> None:
-    # Given
+    # 준비
     alice, _, _ = clients
     with app.app_context():
         user = db.session.get(User, chat_users.alice_id)
@@ -284,10 +284,10 @@ def test_message_when_connected_session_becomes_suspended_is_disconnected_withou
         user.status = UserStatus.SUSPENDED
         db.session.commit()
 
-    # When
+    # 실행
     _ = alice.emit("send_global", {"body": "must not persist"})
 
-    # Then
+    # 확인
     assert alice.is_connected() is False
     with app.app_context():
         assert db.session.query(ChatMessage).count() == 0

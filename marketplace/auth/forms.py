@@ -1,4 +1,4 @@
-"""CSRF-protected forms and typed request-boundary parsers."""
+"""CSRF 보호 폼과 타입이 지정된 요청 경계 파서."""
 
 from __future__ import annotations
 

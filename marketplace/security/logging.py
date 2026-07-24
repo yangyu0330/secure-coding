@@ -1,4 +1,4 @@
-"""Log redaction for credential-shaped values."""
+"""자격 증명 형태 값의 로그 마스킹."""
 
 from __future__ import annotations
 

@@ -9,7 +9,7 @@ on:
     - cron: "17 3 * * 1"
   workflow_dispatch:
 
-# `security-events: write` is required only for CodeQL SARIF upload.
+# `security-events: write`는 CodeQL SARIF 업로드에만 필요하다.
 permissions:
   contents: read
   security-events: write
@@ -24,19 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # actions/checkout v7.0.1: https://github.com/actions/checkout/releases/tag/v7.0.1
+      # actions/checkout v7.0.1 출처: https://github.com/actions/checkout/releases/tag/v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # github/codeql-action v4.37.3: https://github.com/github/codeql-action/releases/tag/v4.37.3
+      # github/codeql-action v4.37.3 출처: https://github.com/github/codeql-action/releases/tag/v4.37.3
       - name: Initialize CodeQL
         uses: github/codeql-action/init@e4fba868fa4b1b91e1fdab776edc8cfbe6e9fb81 # v4.37.3
         with:
           languages: python
           build-mode: none
 
-      # github/codeql-action v4.37.3: https://github.com/github/codeql-action/releases/tag/v4.37.3
+      # github/codeql-action v4.37.3 출처: https://github.com/github/codeql-action/releases/tag/v4.37.3
       - name: Analyze with CodeQL
         uses: github/codeql-action/analyze@e4fba868fa4b1b91e1fdab776edc8cfbe6e9fb81 # v4.37.3
         with:

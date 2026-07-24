@@ -1,4 +1,4 @@
-"""Transactional reporting and administrative moderation services."""
+"""트랜잭션 기반 신고 및 관리자 운영 서비스."""
 
 from __future__ import annotations
 

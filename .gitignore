@@ -8,6 +8,7 @@ __pycache__
 .codegraph/
 course-materials/
 submission/
+output/
 
 # Secrets and runtime configuration (.env.example is intentionally tracked)
 .env

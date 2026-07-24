@@ -1,4 +1,4 @@
-"""Product CRUD, search, and image retrieval routes."""
+"""상품 CRUD, 검색 및 이미지 조회 경로."""
 
 from __future__ import annotations
 

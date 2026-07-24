@@ -1,4 +1,4 @@
-"""Bounded in-process IP login-attempt limiting."""
+"""용량이 제한된 프로세스 내 IP 로그인 시도 제한."""
 
 from __future__ import annotations
 

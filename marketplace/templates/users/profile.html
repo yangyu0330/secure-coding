@@ -4,10 +4,10 @@
 <h1>{{ profile_user.username }}</h1>
 <p>{{ profile_user.bio }}</p>
 {% if current_user.is_authenticated and current_user.get_id() == profile_user.get_id() %}
-<a href="{{ url_for('auth.edit_profile', user_id=profile_user.id) }}">Edit profile</a>
+  <a href="{{ url_for('auth.edit_profile', user_id=profile_user.id) }}">프로필 수정</a>
 <form method="post" action="{{ url_for('auth.logout') }}">
   {{ csrf_field() }}
-  <button type="submit">Log out</button>
+    <button type="submit">로그아웃</button>
 </form>
 {% endif %}
 {% endblock %}

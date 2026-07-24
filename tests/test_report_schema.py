@@ -28,7 +28,7 @@ def schema_app(tmp_path: Path) -> Flask:
 def test_report_when_open_duplicate_bypasses_service_database_rejects_it(
     schema_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     with schema_app.app_context():
         reporter = User.with_password("Reporter", "Long-password-123")
         target = User.with_password("Target", "Long-password-456")
@@ -51,7 +51,7 @@ def test_report_when_open_duplicate_bypasses_service_database_rejects_it(
         duplicate.status = ReportStatus.OPEN
         db.session.add(duplicate)
 
-        # When / Then
+        # 실행 / 확인
         with pytest.raises(IntegrityError):
             db.session.commit()
         db.session.rollback()
@@ -60,7 +60,7 @@ def test_report_when_open_duplicate_bypasses_service_database_rejects_it(
 def test_report_when_previous_report_is_final_database_allows_new_open_report(
     schema_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     with schema_app.app_context():
         reporter = User.with_password("Reporter", "Long-password-123")
         target = User.with_password("Target", "Long-password-456")
@@ -75,7 +75,7 @@ def test_report_when_previous_report_is_final_database_allows_new_open_report(
         db.session.add(first)
         db.session.commit()
 
-        # When
+        # 실행
         second = Report()
         second.reporter_id = reporter.id
         second.target_type = ReportTarget.USER
@@ -85,5 +85,5 @@ def test_report_when_previous_report_is_final_database_allows_new_open_report(
         db.session.add(second)
         db.session.commit()
 
-        # Then
+        # 확인
         assert db.session.scalar(db.select(db.func.count()).select_from(Report)) == 2

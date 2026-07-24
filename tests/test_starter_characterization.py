@@ -10,7 +10,7 @@ from marketplace.config import RuntimeOverrides
 
 
 def test_root_when_anonymous_returns_success() -> None:
-    # Given
+    # 준비
     overrides: RuntimeOverrides = {
         "SECRET_KEY": "test-only-characterization-secret",
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
@@ -19,15 +19,15 @@ def test_root_when_anonymous_returns_success() -> None:
     app = create_app("testing", overrides)
     client = app.test_client()
 
-    # When
+    # 실행
     response = client.get("/")
 
-    # Then
+    # 확인
     assert response.status_code == 200
 
 
 def test_starter_source_when_read_from_history_contains_literal_secret() -> None:
-    # Given
+    # 준비
     repository = Path.cwd()
     if not (repository / ".git").is_dir():
         pytest.skip("starter provenance is verified only in a Git checkout")
@@ -45,7 +45,7 @@ def test_starter_source_when_read_from_history_contains_literal_secret() -> None
         encoding="utf-8",
     )
 
-    # When
+    # 실행
     tree = ast.parse(completed.stdout)
     literal_secret_assignments = [
         node
@@ -55,15 +55,15 @@ def test_starter_source_when_read_from_history_contains_literal_secret() -> None
         and node.value.value == "secret!"
     ]
 
-    # Then
+    # 확인
     assert len(literal_secret_assignments) == 1
 
 
 def test_current_source_when_inspected_has_no_literal_secret() -> None:
-    # Given
+    # 준비
     source = Path("app.py").read_text(encoding="utf-8")
 
-    # When
+    # 실행
     tree = ast.parse(source)
     literal_secrets = [
         node
@@ -71,5 +71,5 @@ def test_current_source_when_inspected_has_no_literal_secret() -> None:
         if isinstance(node, ast.Constant) and node.value == "secret!"
     ]
 
-    # Then
+    # 확인
     assert literal_secrets == []

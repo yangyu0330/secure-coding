@@ -1,4 +1,4 @@
-"""Typed parsing for product form and search inputs."""
+"""상품 폼 및 검색 입력의 타입 지정 파싱."""
 
 from __future__ import annotations
 

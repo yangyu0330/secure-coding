@@ -1,4 +1,4 @@
-"""Generic HTTP error responses that do not disclose internals."""
+"""내부 정보를 노출하지 않는 일반 HTTP 오류 응답."""
 
 from flask import Flask, Response, jsonify
 from werkzeug.exceptions import HTTPException

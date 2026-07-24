@@ -51,14 +51,14 @@ def test_admin_list_when_user_is_not_admin_is_forbidden(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     user_id = add_user(moderation_app, "ordinary")
     login(moderation_client, user_id)
 
-    # When
+    # 실행
     response = moderation_client.get("/admin/reports")
 
-    # Then
+    # 확인
     assert response.status_code == 403
 
 
@@ -66,16 +66,16 @@ def test_admin_list_when_reauthentication_expired_redirects(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     authenticate_admin(moderation_app, moderation_client, admin_id)
     clock = moderation_app.extensions["auth_clock"]
     clock.instant += timedelta(minutes=10, microseconds=1)
 
-    # When
+    # 실행
     response = moderation_client.get("/admin/reports")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/auth/reauth")
 
@@ -84,17 +84,17 @@ def test_admin_lists_use_bounded_pagination(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     reports = moderation_client.get("/admin/reports?page=1")
     users = moderation_client.get("/admin/users?page=1")
     products = moderation_client.get("/admin/products?page=1")
     invalid = moderation_client.get("/admin/reports?page=0")
 
-    # Then
+    # 확인
     assert (reports.status_code, users.status_code, products.status_code) == (200, 200, 200)
     assert invalid.status_code == 400
 
@@ -103,20 +103,20 @@ def test_admin_resolve_when_report_is_open_updates_and_audits(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
     report_id = add_report(moderation_app, reporter_id, target_id)
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         f"/admin/reports/{report_id}/review",
         data={"status": "RESOLVED"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with moderation_app.app_context():
         report = db.session.get(Report, report_id)
@@ -134,7 +134,7 @@ def test_admin_review_when_report_is_final_rejects_illegal_transition(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
@@ -146,13 +146,13 @@ def test_admin_review_when_report_is_final_rejects_illegal_transition(
         db.session.commit()
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         f"/admin/reports/{report_id}/review",
         data={"status": "RESOLVED"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 409
 
 
@@ -160,16 +160,16 @@ def test_admin_hide_product_updates_product_and_safe_audit(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     seller_id = add_user(moderation_app, "seller")
     product_id = add_product(moderation_app, seller_id)
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(f"/admin/products/{product_id}/hide")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with moderation_app.app_context():
         product = db.session.get(Product, product_id)
@@ -189,15 +189,15 @@ def test_admin_suspend_user_revokes_existing_session_version_and_audits(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     target_id = add_user(moderation_app, "target")
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(f"/admin/users/{target_id}/suspend")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with moderation_app.app_context():
         target = db.session.get(User, target_id)
@@ -215,33 +215,33 @@ def test_admin_suspend_when_target_is_self_is_rejected(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(f"/admin/users/{admin_id}/suspend")
 
-    # Then
+    # 확인
     assert response.status_code == 409
 
 
 def test_admin_mutation_when_commit_fails_rolls_back_entity_and_audit(
     moderation_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     seller_id = add_user(moderation_app, "seller")
     product_id = add_product(moderation_app, seller_id)
 
-    # When
+    # 실행
     with moderation_app.app_context():
         admin = db.session.get(User, admin_id)
         assert admin is not None
         hide_product(admin, product_id)
         db.session.rollback()
 
-    # Then
+    # 확인
     with moderation_app.app_context():
         product = db.session.get(Product, product_id)
         assert product is not None
@@ -253,17 +253,17 @@ def test_admin_mutation_requires_csrf_when_enabled(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     seller_id = add_user(moderation_app, "seller")
     product_id = add_product(moderation_app, seller_id)
     authenticate_admin(moderation_app, moderation_client, admin_id)
     moderation_app.config["WTF_CSRF_ENABLED"] = True
 
-    # When
+    # 실행
     response = moderation_client.post(f"/admin/products/{product_id}/hide")
 
-    # Then
+    # 확인
     assert response.status_code == 400
 
 
@@ -271,18 +271,18 @@ def test_admin_review_rejects_unknown_status_without_mass_assignment(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     admin_id = add_user(moderation_app, "admin", admin=True)
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
     report_id = add_report(moderation_app, reporter_id, target_id)
     authenticate_admin(moderation_app, moderation_client, admin_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         f"/admin/reports/{report_id}/review",
         data={"status": "OPEN", "resolved_by_id": str(reporter_id)},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400

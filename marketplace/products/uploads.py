@@ -1,4 +1,4 @@
-"""Strict image parsing and private upload storage."""
+"""엄격한 이미지 파싱 및 비공개 업로드 저장소."""
 
 from __future__ import annotations
 

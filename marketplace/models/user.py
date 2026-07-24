@@ -1,4 +1,4 @@
-"""User identity and authentication state."""
+"""사용자 식별 정보와 인증 상태."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Chat and moderation domain entities."""
+"""채팅 및 운영 관리 도메인 엔터티."""
 
 from __future__ import annotations
 

@@ -74,10 +74,10 @@ def _bind_session(
 def test_wallet_when_anonymous_redirects_without_disclosing_history(
     client: FlaskClient,
 ) -> None:
-    # Given / When
+    # 준비 / 실행
     response = client.get("/wallet")
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert urlsplit(response.headers["Location"]).path == "/auth/login"
 
@@ -85,7 +85,7 @@ def test_wallet_when_anonymous_redirects_without_disclosing_history(
 def test_transfer_get_when_opened_never_mutates_balances(
     wallet_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     alice_id, bob_id, _ = _create_users(wallet_app)
     proof = datetime(2026, 7, 24, 3, 0, tzinfo=UTC)
     with wallet_app.app_context():
@@ -95,10 +95,10 @@ def test_transfer_get_when_opened_never_mutates_balances(
         db.session.commit()
     _bind_session(client, alice_id, proof)
 
-    # When
+    # 실행
     response = client.get("/wallet/transfer")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     with wallet_app.app_context():
         stored_alice = db.session.get(User, alice_id)
@@ -113,7 +113,7 @@ def test_transfer_get_when_opened_never_mutates_balances(
 def test_transfer_post_when_recent_proof_expired_redirects_to_reauth(
     wallet_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     alice_id, _, _ = _create_users(wallet_app)
     proof = datetime(2026, 7, 24, 2, 49, 59, tzinfo=UTC)
     with wallet_app.app_context():
@@ -123,13 +123,13 @@ def test_transfer_post_when_recent_proof_expired_redirects_to_reauth(
         db.session.commit()
     _bind_session(client, alice_id, proof)
 
-    # When
+    # 실행
     response = client.post(
         "/wallet/transfers",
         data={"recipient": "Bob", "amount": "10", "idempotency_key": "expired_proof_key"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/auth/reauth")
 
@@ -137,7 +137,7 @@ def test_transfer_post_when_recent_proof_expired_redirects_to_reauth(
 def test_transfer_post_when_valid_uses_prg_and_history_is_owner_scoped(
     wallet_app: Flask, client: FlaskClient
 ) -> None:
-    # Given
+    # 준비
     alice_id, _bob_id, carol_id = _create_users(wallet_app)
     proof = datetime(2026, 7, 24, 3, 0, tzinfo=UTC)
     with wallet_app.app_context():
@@ -148,13 +148,13 @@ def test_transfer_post_when_valid_uses_prg_and_history_is_owner_scoped(
         db.session.commit()
     _bind_session(client, alice_id, proof)
 
-    # When
+    # 실행
     response = client.post(
         "/wallet/transfers",
         data={"recipient": "Bob", "amount": "321", "idempotency_key": "valid_http_key_01"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/wallet")
     history = client.get("/wallet")
@@ -167,7 +167,7 @@ def test_transfer_post_when_valid_uses_prg_and_history_is_owner_scoped(
 def test_transfer_post_when_csrf_missing_is_rejected(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, _, _ = _create_users(wallet_app)
     proof = datetime(2026, 7, 24, 3, 0, tzinfo=UTC)
     with wallet_app.app_context():
@@ -179,11 +179,11 @@ def test_transfer_post_when_csrf_missing_is_rejected(
     csrf_client = wallet_app.test_client()
     _bind_session(csrf_client, alice_id, proof)
 
-    # When
+    # 실행
     response = csrf_client.post(
         "/wallet/transfers",
         data={"recipient": "Bob", "amount": "10", "idempotency_key": "csrf_missing_key"},
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400

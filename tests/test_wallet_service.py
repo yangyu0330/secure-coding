@@ -56,26 +56,26 @@ def _users(app: Flask) -> tuple[UUID, UUID, UUID]:
 def test_parse_transfer_when_amount_is_not_a_bounded_positive_integer_rejects_it(
     raw_amount: str,
 ) -> None:
-    # Given / When
+    # 준비 / 실행
     result = parse_transfer_request("Bob", raw_amount, "request_key_12345")
 
-    # Then
+    # 확인
     assert isinstance(result, InvalidTransferInput)
 
 
 def test_transfer_when_valid_moves_points_and_records_immutable_ledger(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, bob_id, _ = _users(wallet_app)
     command = parse_transfer_request("Bob", "2500", "valid_request_001")
     assert not isinstance(command, InvalidTransferInput)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         result = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(result, TransferSucceeded)
     with wallet_app.app_context():
         stored_alice = db.session.get(User, alice_id)
@@ -92,18 +92,18 @@ def test_transfer_when_valid_moves_points_and_records_immutable_ledger(
 def test_transfer_when_same_sender_replays_key_does_not_move_points_twice(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, bob_id, _ = _users(wallet_app)
     command = parse_transfer_request("Bob", "1000", "same_request_key1")
     assert not isinstance(command, InvalidTransferInput)
     with wallet_app.app_context():
         first = transfer_points(alice_id, command)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         replay = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(first, TransferSucceeded)
     assert isinstance(replay, DuplicateTransfer)
     with wallet_app.app_context():
@@ -119,7 +119,7 @@ def test_transfer_when_same_sender_replays_key_does_not_move_points_twice(
 def test_transfer_when_different_senders_reuse_client_key_is_independent(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, _bob_id, carol_id = _users(wallet_app)
     to_bob = parse_transfer_request("Bob", "100", "shared_client_key")
     to_alice = parse_transfer_request("Alice", "200", "shared_client_key")
@@ -128,11 +128,11 @@ def test_transfer_when_different_senders_reuse_client_key_is_independent(
     with wallet_app.app_context():
         first = transfer_points(alice_id, to_bob)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         second = transfer_points(carol_id, to_alice)
 
-    # Then
+    # 확인
     assert isinstance(first, TransferSucceeded)
     assert isinstance(second, TransferSucceeded)
 
@@ -140,16 +140,16 @@ def test_transfer_when_different_senders_reuse_client_key_is_independent(
 def test_transfer_when_balance_is_insufficient_rolls_back_every_change(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, bob_id, _ = _users(wallet_app)
     command = parse_transfer_request("Bob", "100001", "too_large_request")
     assert not isinstance(command, InvalidTransferInput)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         result = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(result, InsufficientFunds)
     with wallet_app.app_context():
         stored_alice = db.session.get(User, alice_id)
@@ -164,7 +164,7 @@ def test_transfer_when_balance_is_insufficient_rolls_back_every_change(
 def test_transfer_when_recipient_becomes_inactive_rolls_back_debit_and_ledger(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, bob_id, _ = _users(wallet_app)
     with wallet_app.app_context():
         stored_bob = db.session.get(User, bob_id)
@@ -174,11 +174,11 @@ def test_transfer_when_recipient_becomes_inactive_rolls_back_debit_and_ledger(
     command = parse_transfer_request("Bob", "500", "inactive_recipient")
     assert not isinstance(command, InvalidTransferInput)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         result = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(result, RecipientUnavailable)
     with wallet_app.app_context():
         stored_alice = db.session.get(User, alice_id)
@@ -193,7 +193,7 @@ def test_transfer_when_recipient_becomes_inactive_rolls_back_debit_and_ledger(
 def test_transfer_when_sender_is_inactive_rejects_without_ledger(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, _, _ = _users(wallet_app)
     with wallet_app.app_context():
         stored_alice = db.session.get(User, alice_id)
@@ -203,11 +203,11 @@ def test_transfer_when_sender_is_inactive_rejects_without_ledger(
     command = parse_transfer_request("Bob", "500", "inactive_sender_01")
     assert not isinstance(command, InvalidTransferInput)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         result = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(result, SenderUnavailable)
     with wallet_app.app_context():
         assert db.session.scalar(db.select(db.func.count()).select_from(WalletTransfer)) == 0
@@ -216,16 +216,16 @@ def test_transfer_when_sender_is_inactive_rejects_without_ledger(
 def test_transfer_when_recipient_is_sender_rejects_without_ledger(
     wallet_app: Flask,
 ) -> None:
-    # Given
+    # 준비
     alice_id, _, _ = _users(wallet_app)
     command = parse_transfer_request("Alice", "500", "self_transfer_key")
     assert not isinstance(command, InvalidTransferInput)
 
-    # When
+    # 실행
     with wallet_app.app_context():
         result = transfer_points(alice_id, command)
 
-    # Then
+    # 확인
     assert isinstance(result, SelfTransfer)
     with wallet_app.app_context():
         assert db.session.scalar(db.select(db.func.count()).select_from(WalletTransfer)) == 0

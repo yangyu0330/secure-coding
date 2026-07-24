@@ -1,4 +1,4 @@
-"""Safe public chat message serialization."""
+"""안전한 공개 채팅 메시지 직렬화."""
 
 from __future__ import annotations
 

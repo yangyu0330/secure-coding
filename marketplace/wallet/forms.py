@@ -1,4 +1,4 @@
-"""CSRF-protected wallet transfer form."""
+"""CSRF로 보호되는 지갑 송금 폼."""
 
 from flask_wtf import FlaskForm
 from wtforms import HiddenField, StringField

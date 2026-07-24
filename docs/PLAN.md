@@ -8,4 +8,4 @@
 4. 블루프린트·보안 헤더·오류 처리를 통합했다.
 5. 자동 테스트와 Playwright-managed Chromium 브라우저 흐름을 실제 실행했다.
 
-검증 대상 코드 SHA는 `6882f58d3dec42ca8fda46027a2491c1a24d4292`다. 결과는 [test-results.md](test-results.md), 보안 전후 비교는 [security-change-log.md](security-change-log.md)에 기록한다.
+검증 대상 코드 SHA는 `38776631064db191923942b752357c7256756bf2`다. 결과는 [test-results.md](test-results.md), 보안 전후 비교는 [security-change-log.md](security-change-log.md)에 기록한다.

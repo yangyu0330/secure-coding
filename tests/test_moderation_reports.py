@@ -29,19 +29,19 @@ def test_report_when_product_exists_persists_open_report_and_audit(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     seller_id = add_user(moderation_app, "seller")
     product_id = add_product(moderation_app, seller_id)
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("PRODUCT", product_id),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     with moderation_app.app_context():
         report = db.session.execute(db.select(Report)).scalar_one()
@@ -64,17 +64,17 @@ def test_report_when_target_does_not_exist_returns_generic_rejection(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("USER", "00000000-0000-0000-0000-000000000001"),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     assert b"report_rejected" in response.data
     with moderation_app.app_context():
@@ -85,17 +85,17 @@ def test_report_when_target_shape_is_invalid_returns_same_generic_rejection(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("USER", "not-a-uuid"),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     assert b"report_rejected" in response.data
 
@@ -104,17 +104,17 @@ def test_report_when_user_reports_self_is_rejected(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("USER", reporter_id),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
 
 
@@ -122,17 +122,17 @@ def test_report_when_open_duplicate_exists_is_rejected(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
     login(moderation_client, reporter_id)
     first = moderation_client.post("/reports", data=_report_data("USER", target_id))
     assert first.status_code == 302
 
-    # When
+    # 실행
     response = moderation_client.post("/reports", data=_report_data("USER", target_id))
 
-    # Then
+    # 확인
     assert response.status_code == 409
     with moderation_app.app_context():
         assert db.session.scalar(db.select(db.func.count()).select_from(Report)) == 1
@@ -142,18 +142,18 @@ def test_report_when_tenth_of_day_is_created_and_eleventh_is_rejected(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     target_ids = [add_user(moderation_app, f"target_{index}") for index in range(11)]
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     responses = [
         moderation_client.post("/reports", data=_report_data("USER", target_id))
         for target_id in target_ids
     ]
 
-    # Then
+    # 확인
     assert [response.status_code for response in responses[:10]] == [302] * 10
     assert responses[10].status_code == 429
     with moderation_app.app_context():
@@ -164,7 +164,7 @@ def test_report_when_old_reports_exist_does_not_consume_today_limit(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     target_ids = [add_user(moderation_app, f"old_target_{index}") for index in range(11)]
     with moderation_app.app_context():
@@ -181,13 +181,13 @@ def test_report_when_old_reports_exist_does_not_consume_today_limit(
         db.session.commit()
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("USER", target_ids[10]),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
 
 
@@ -195,18 +195,18 @@ def test_report_reason_accepts_approved_1000_character_boundary(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     response = moderation_client.post(
         "/reports",
         data=_report_data("USER", target_id, reason="가" * 1000),
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
 
 
@@ -214,12 +214,12 @@ def test_report_reason_outside_bounds_is_rejected(
     moderation_app: Flask,
     moderation_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     reporter_id = add_user(moderation_app, "reporter")
     target_id = add_user(moderation_app, "target")
     login(moderation_client, reporter_id)
 
-    # When
+    # 실행
     short = moderation_client.post(
         "/reports",
         data=_report_data("USER", target_id, reason="짧은 사유"),
@@ -229,16 +229,16 @@ def test_report_reason_outside_bounds_is_rejected(
         data=_report_data("USER", target_id, reason="가" * 1001),
     )
 
-    # Then
+    # 확인
     assert short.status_code == 400
     assert long.status_code == 400
 
 
 def test_report_daily_window_uses_bounded_utc_day() -> None:
-    # Given / When
+    # 준비 / 실행
     instant = datetime(2026, 7, 24, 23, 59, 59, tzinfo=UTC).replace(tzinfo=None)
     start, end = utc_day_bounds(instant)
 
-    # Then
+    # 확인
     assert end - start == timedelta(days=1)
     assert start == datetime(2026, 7, 24, tzinfo=UTC).replace(tzinfo=None)

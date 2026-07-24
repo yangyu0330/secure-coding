@@ -1,6 +1,6 @@
-"""Secure interactive administrator creation command."""
+"""안전한 대화형 관리자 생성 명령."""
 
-from typing import Final
+from typing import Final, cast
 
 import click
 from flask import Flask
@@ -19,9 +19,9 @@ def register_auth_cli(app: Flask) -> None:
 
     @app.cli.command("create-admin")
     def create_admin() -> None:
-        username = click.prompt("Username", type=str)
-        password = click.prompt("Password", hide_input=True, type=str)
-        confirm = click.prompt("Confirm password", hide_input=True, type=str)
+        username = cast("str", click.prompt("Username", type=str))
+        password = cast("str", click.prompt("Password", hide_input=True, type=str))
+        confirm = cast("str", click.prompt("Confirm password", hide_input=True, type=str))
         parsed = parse_signup(username, password, confirm)
         if parsed is None:
             raise click.ClickException(INVALID_ACCOUNT_MESSAGE)

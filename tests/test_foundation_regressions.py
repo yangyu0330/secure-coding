@@ -12,16 +12,16 @@ from marketplace.security.logging import configure_logging
 def test_child_logger_when_record_propagates_redacts_sensitive_values(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    # Given
+    # 준비
     caplog.set_level(logging.INFO)
     configure_logging()
 
-    # When
+    # 실행
     logging.getLogger("marketplace.child").error(
         "password=plain-secret session=session-value csrf_token=csrf-value"
     )
 
-    # Then
+    # 확인
     assert "plain-secret" not in caplog.text
     assert "session-value" not in caplog.text
     assert "csrf-value" not in caplog.text
@@ -31,7 +31,7 @@ def test_child_logger_when_record_propagates_redacts_sensitive_values(
 def test_child_logger_when_authorization_and_suffixed_keys_are_logged_redacts_full_values(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    # Given
+    # 준비
     caplog.set_level(logging.INFO)
     configure_logging()
     authorization = "authorization: Bearer actual-secret"
@@ -39,10 +39,10 @@ def test_child_logger_when_authorization_and_suffixed_keys_are_logged_redacts_fu
     hashed_field = "password_hash=password-secret"
     sensitive_message = f"{authorization} {session_and_csrf} {hashed_field}"
 
-    # When
+    # 실행
     logging.getLogger("marketplace.child").error("%s", sensitive_message)
 
-    # Then
+    # 확인
     assert "actual-secret" not in caplog.text
     assert "session-secret" not in caplog.text
     assert "csrf-secret" not in caplog.text
@@ -61,7 +61,7 @@ def test_authenticated_session_when_version_is_invalid_is_cleared(
     app: Flask,
     session_version: str | None,
 ) -> None:
-    # Given
+    # 준비
     with app.app_context():
         user = User.with_password("ForgedSession", "valid-password")
         db.session.add(user)
@@ -73,10 +73,10 @@ def test_authenticated_session_when_version_is_invalid_is_cleared(
         if session_version is not None:
             client_session["session_version"] = session_version
 
-    # When
+    # 실행
     response = client.get("/health")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     with client.session_transaction() as client_session:
         assert "_user_id" not in client_session

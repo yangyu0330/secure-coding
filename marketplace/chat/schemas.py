@@ -1,4 +1,4 @@
-"""Strict parsers for untrusted chat event payloads."""
+"""신뢰할 수 없는 채팅 이벤트 페이로드의 엄격한 파서."""
 
 from __future__ import annotations
 

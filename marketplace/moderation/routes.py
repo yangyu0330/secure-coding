@@ -1,4 +1,4 @@
-"""CSRF-protected reporting and administrative moderation routes."""
+"""CSRF로 보호되는 신고 및 관리자 운영 경로."""
 
 from __future__ import annotations
 

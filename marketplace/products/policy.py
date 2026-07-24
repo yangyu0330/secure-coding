@@ -1,4 +1,4 @@
-"""Product ownership authorization policy."""
+"""상품 소유권 인가 정책."""
 
 from marketplace.models import Product, User, UserRole
 
