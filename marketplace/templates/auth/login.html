@@ -1,11 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Log in{% endblock %}
+{% block title %}로그인{% endblock %}
 {% block content %}
-<h1>Log in</h1>
-<form method="post" action="{{ url_for('auth.login') }}">
-  {{ form.hidden_tag() }}
-  <label>{{ form.username.label }} {{ form.username(autocomplete="username", maxlength="80") }}</label>
-  <label>{{ form.password.label }} {{ form.password(autocomplete="current-password", maxlength="128") }}</label>
-  <button type="submit">Log in</button>
-</form>
+<section class="page-shell" aria-labelledby="login-title">
+  <div class="page-heading">
+    <p class="page-heading__eyebrow">계정</p>
+    <h1 id="login-title">로그인</h1>
+  </div>
+  <form class="showcase-grid" method="post" action="{{ url_for('auth.login') }}">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      <label class="field__label" for="{{ form.username.id }}">사용자명</label>
+      {{ form.username(class_="field__control", autocomplete="username", maxlength="80") }}
+    </div>
+    <div class="field">
+      <label class="field__label" for="{{ form.password.id }}">비밀번호</label>
+      {{ form.password(class_="field__control", autocomplete="current-password", maxlength="128") }}
+    </div>
+    <div class="button-row"><button class="button button--primary" type="submit">로그인</button></div>
+  </form>
+</section>
 {% endblock %}

@@ -1,12 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Sign up{% endblock %}
+{% block title %}회원가입{% endblock %}
 {% block content %}
-<h1>Create account</h1>
-<form method="post" action="{{ url_for('auth.signup') }}">
-  {{ form.hidden_tag() }}
-  <label>{{ form.username.label }} {{ form.username(autocomplete="username", maxlength="20") }}</label>
-  <label>{{ form.password.label }} {{ form.password(autocomplete="new-password", maxlength="128") }}</label>
-  <label>{{ form.confirm.label }} {{ form.confirm(autocomplete="new-password", maxlength="128") }}</label>
-  <button type="submit">Create account</button>
-</form>
+<section class="page-shell" aria-labelledby="signup-title">
+  <div class="page-heading">
+    <p class="page-heading__eyebrow">계정</p>
+    <h1 id="signup-title">회원가입</h1>
+  </div>
+  <form class="showcase-grid" method="post" action="{{ url_for('auth.signup') }}">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      <label class="field__label" for="{{ form.username.id }}">사용자명</label>
+      {{ form.username(class_="field__control", autocomplete="username", maxlength="20") }}
+    </div>
+    <div class="field">
+      <label class="field__label" for="{{ form.password.id }}">비밀번호</label>
+      {{ form.password(class_="field__control", autocomplete="new-password", maxlength="128") }}
+    </div>
+    <div class="field">
+      <label class="field__label" for="{{ form.confirm.id }}">비밀번호 확인</label>
+      {{ form.confirm(class_="field__control", autocomplete="new-password", maxlength="128") }}
+    </div>
+    <div class="button-row"><button class="button button--primary" type="submit">계정 만들기</button></div>
+  </form>
+</section>
 {% endblock %}

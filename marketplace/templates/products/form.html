@@ -1,14 +1,29 @@
 {% extends "base.html" %}
 {% block title %}상품 등록/수정{% endblock %}
 {% block content %}
-<h1>상품 등록/수정</h1>
-{% if errors %}<p role="alert">입력값을 확인하세요.</p>{% endif %}
-<form method="post" enctype="multipart/form-data">
-  {{ csrf_field() }}
-  <label>제목 <input name="title" maxlength="80" required value="{{ product.title if product else '' }}"></label>
-  <label>설명 <textarea name="description" maxlength="2000" required>{{ product.description if product else '' }}</textarea></label>
-  <label>가격 <input name="price" type="number" min="1" max="1000000000" required value="{{ product.price_points if product else '' }}"></label>
-  <label>이미지 <input name="image" type="file" accept="image/jpeg,image/png"></label>
-  <button type="submit">저장</button>
-</form>
+<section class="page-shell" aria-labelledby="product-form-title">
+  <div class="page-heading"><p class="page-heading__eyebrow">판매자 도구</p><h1 id="product-form-title">상품 등록/수정</h1></div>
+  {% if errors %}<div class="alert alert--error" role="alert">입력값을 확인하세요.</div>{% endif %}
+  <form class="showcase-grid" method="post" enctype="multipart/form-data">
+    {{ csrf_field() }}
+    <div class="field">
+      <label class="field__label" for="product-title">제목</label>
+      <input class="field__control" id="product-title" name="title" maxlength="80" required value="{{ product.title if product else '' }}">
+    </div>
+    <div class="field">
+      <label class="field__label" for="product-description">설명</label>
+      <textarea class="field__control" id="product-description" name="description" maxlength="2000" rows="8" required>{{ product.description if product else '' }}</textarea>
+    </div>
+    <div class="field">
+      <label class="field__label" for="product-price">가격</label>
+      <input class="field__control" id="product-price" name="price" type="number" min="1" max="1000000000" required value="{{ product.price_points if product else '' }}">
+    </div>
+    <div class="field">
+      <label class="field__label" for="product-image">이미지</label>
+      <input class="field__control" id="product-image" name="image" type="file" accept="image/jpeg,image/png">
+      <p class="field__help">JPEG 또는 PNG, 최대 3MiB</p>
+    </div>
+    <div class="button-row"><button class="button button--primary" type="submit">저장</button></div>
+  </form>
+</section>
 {% endblock %}

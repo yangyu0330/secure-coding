@@ -46,12 +46,20 @@
       </div>
     </header>
     {% if get_flashed_messages is defined %}
+      {% set flash_labels = {
+        "transfer_completed": "포인트 송금이 완료되었습니다.",
+        "transfer_already_processed": "이미 처리된 송금 요청입니다.",
+        "transfer_unavailable": "현재 송금할 수 없습니다.",
+        "recipient_unavailable": "받는 사용자를 확인할 수 없습니다.",
+        "invalid_transfer": "송금 정보를 확인하세요.",
+        "insufficient_points": "보유 포인트가 부족합니다."
+      } %}
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <section class="flash-region" aria-label="알림">
             {% for category, message in messages %}
               <div class="alert alert--{{ category|default('info', true) }}" role="status">
-                <div class="alert__body">{{ message }}</div>
+                <div class="alert__body">{{ flash_labels.get(message, message) }}</div>
                 <button class="alert__dismiss" type="button" data-dismiss-flash aria-label="알림 닫기">닫기</button>
               </div>
             {% endfor %}

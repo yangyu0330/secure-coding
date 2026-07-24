@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Confirm identity{% endblock %}
+{% block title %}본인 확인{% endblock %}
 {% block content %}
-<h1>Confirm identity</h1>
-<form method="post" action="{{ url_for('auth.reauth') }}">
-  {{ form.hidden_tag() }}
-  <label>{{ form.current_password.label }} {{ form.current_password(autocomplete="current-password", maxlength="128") }}</label>
-  <button type="submit">Confirm</button>
-</form>
+<section class="page-shell" aria-labelledby="reauth-title">
+  <div class="page-heading"><p class="page-heading__eyebrow">보호 작업</p><h1 id="reauth-title">본인 확인</h1></div>
+  <form class="showcase-grid" method="post" action="{{ url_for('auth.reauth') }}">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      <label class="field__label" for="{{ form.current_password.id }}">현재 비밀번호</label>
+      {{ form.current_password(class_="field__control", autocomplete="current-password", maxlength="128") }}
+    </div>
+    <div class="button-row"><button class="button button--primary" type="submit">확인</button></div>
+  </form>
+</section>
 {% endblock %}

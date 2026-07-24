@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from flask import Flask
 from marketplace.extensions import db
-from marketplace.models import User, UserRole
+from marketplace.models import Product, Report, ReportTarget, User, UserRole
 
 
 def test_factory_when_created_registers_every_required_feature(app: Flask) -> None:
@@ -57,6 +57,27 @@ def test_factory_when_anonymous_exposes_public_and_protects_private_routes(
     assert private_statuses["/wallet"] == 302
     assert private_statuses["/reports/new"] == 302
     assert private_statuses["/admin/reports"] == 403
+
+
+def test_public_templates_when_rendered_use_korean_labels_and_shared_controls(
+    app: Flask,
+) -> None:
+    # Given
+    client = app.test_client()
+
+    # When
+    login = client.get("/auth/login")
+    user_search = client.get("/users/search")
+    products = client.get("/products/")
+
+    # Then
+    assert b"Log in" not in login.data
+    assert "사용자명".encode() in login.data
+    assert "비밀번호".encode() in login.data
+    assert b'class="field__control"' in login.data
+    assert b"Username" not in user_search.data
+    assert "사용자 검색".encode() in user_search.data
+    assert b'class="button button--primary"' in products.data
 
 
 def test_factory_when_browser_requests_unknown_page_returns_safe_error(
@@ -120,6 +141,14 @@ def test_required_flow_when_two_users_exist_reaches_every_user_surface(
         "/auth/reauth",
         data={"current_password": credential},
     )
+    transfer = client.post(
+        "/wallet/transfers",
+        data={
+            "recipient": "Bob",
+            "amount": "100",
+            "idempotency_key": "integration_transfer_key_01",
+        },
+    )
     wallet = client.get("/wallet")
     transfer_form = client.get("/wallet/transfer")
     report = client.post(
@@ -140,8 +169,17 @@ def test_required_flow_when_two_users_exist_reaches_every_user_surface(
     assert chat.status_code == 200
     assert report_form.status_code == 200
     assert reauthenticate.status_code == 302
+    assert transfer.status_code == 302
     assert wallet.status_code == 200
+    assert b'class="table-scroll"' in wallet.data
+    assert b'class="data-table"' in wallet.data
+    assert b"transfer_completed" not in wallet.data
+    assert "포인트 송금이 완료되었습니다.".encode() in wallet.data
     assert transfer_form.status_code == 200
+    assert "받는 사용자명".encode() in transfer_form.data
+    assert "송금 포인트".encode() in transfer_form.data
+    assert b"Recipient" not in transfer_form.data
+    assert b"Demo points" not in transfer_form.data
     assert report.status_code == 302
     assert logout.status_code == 302
 
@@ -156,6 +194,21 @@ def test_admin_when_recently_reauthenticated_can_open_every_management_list(
         admin.role = UserRole.ADMIN
         admin.reauthenticated_at = now
         db.session.add(admin)
+        db.session.flush()
+        product = Product()
+        product.seller_id = admin.id
+        product.title = "관리 대상 상품"
+        product.description = "관리자 목록 렌더링 검증용 상품입니다."
+        product.price_points = 1000
+        product.is_active = True
+        db.session.add(product)
+        db.session.flush()
+        report = Report()
+        report.reporter_id = admin.id
+        report.target_type = ReportTarget.PRODUCT
+        report.target_id = product.id
+        report.reason = "관리자 목록 렌더링을 확인하기 위한 충분히 구체적인 신고 사유입니다."
+        db.session.add(report)
         db.session.commit()
         admin_id = admin.id
         session_version = admin.session_version
@@ -176,3 +229,5 @@ def test_admin_when_recently_reauthenticated_can_open_every_management_list(
 
     # Then
     assert tuple(response.status_code for response in responses) == (200, 200, 200)
+    assert all(b'class="table-scroll"' in response.data for response in responses)
+    assert all(b'class="data-table"' in response.data for response in responses)

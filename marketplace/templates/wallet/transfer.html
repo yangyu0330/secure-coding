@@ -10,11 +10,11 @@
   <form class="showcase-grid" method="post" action="{{ url_for('wallet.create_transfer') }}">
     {{ form.hidden_tag() }}
     <div class="field">
-      {{ form.recipient.label(class_="field__label") }}
+      <label class="field__label" for="{{ form.recipient.id }}">받는 사용자명</label>
       {{ form.recipient(class_="field__control", autocomplete="off", maxlength="20", required=true) }}
     </div>
     <div class="field">
-      {{ form.amount.label(class_="field__label") }}
+      <label class="field__label" for="{{ form.amount.id }}">송금 포인트</label>
       {{ form.amount(class_="field__control", inputmode="numeric", pattern="[1-9][0-9]{0,8}", maxlength="9", required=true) }}
     </div>
     <div class="button-row">

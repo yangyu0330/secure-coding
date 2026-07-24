@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% block title %}상품 목록{% endblock %}
 {% block content %}
-<h1>상품 목록</h1>
-<form method="get">
-  <label for="q">검색</label>
-  <input id="q" name="q" maxlength="100" value="{{ query }}">
-  <button type="submit">검색</button>
-</form>
-<ul>
-{% for product in products %}
-  <li><a href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.title }}</a> — {{ product.price_points }}</li>
-{% else %}
-  <li>상품이 없습니다.</li>
-{% endfor %}
-</ul>
+<section class="page-shell" aria-labelledby="product-list-title">
+  <div class="page-heading"><p class="page-heading__eyebrow">중고 상품</p><h1 id="product-list-title">상품 목록</h1></div>
+  <form class="button-row" method="get">
+    <div class="field">
+      <label class="field__label" for="q">검색</label>
+      <input class="field__control" id="q" name="q" maxlength="100" value="{{ query }}">
+    </div>
+    <button class="button button--primary" type="submit">검색</button>
+  </form>
+  <ul class="product-list feature-grid">
+  {% for product in products %}
+    <li class="product-card">
+      <a class="product-card__title" href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.title }}</a>
+      <p class="product-card__price">{{ "{:,}".format(product.price_points) }} 포인트</p>
+    </li>
+  {% else %}
+    <li class="state-panel">상품이 없습니다.</li>
+  {% endfor %}
+  </ul>
+</section>
 {% endblock %}
