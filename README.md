@@ -32,6 +32,12 @@ uv run flask --app app run --host 127.0.0.1 --port 5000
 
 `create-admin`은 사용자명과 비밀번호를 대화형으로 받습니다. 기본 관리자 계정이나 비밀번호는 제공하지 않습니다. Flask-SocketIO는 앱 팩토리에서 초기화되어 위 개발 서버로 HTTP/Socket.IO 연결을 함께 제공합니다.
 
+## 운영 배포 경계
+
+내장 개발 서버는 로컬 확인용입니다. 운영에서는 TLS를 종료하는 리버스 프록시 뒤에 배치해 HTTP를 HTTPS로 전환하고, Socket.IO도 같은 출처의 WSS로만 노출해야 합니다. `APP_ENV=production`에서는 Secure 쿠키와 HSTS가 활성화되며 `SECRET_KEY`의 환경변수 제공이 필수입니다.
+
+기본 SQLite DB와 업로드 디렉터리는 애플리케이션 서비스 계정만 읽고 쓸 수 있도록 OS 권한을 제한합니다. 외부 DB로 교체할 경우 애플리케이션 전용 계정에는 해당 스키마의 필요한 CRUD 권한만 부여하고 관리자 권한은 부여하지 않습니다.
+
 ## 검증 명령
 
 ```powershell

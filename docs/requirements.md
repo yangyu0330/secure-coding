@@ -19,5 +19,7 @@
 | IDOR/입력 검증 | 서버 소유권·역할 검사, 필드별 길이/형식/범위 |
 | 파일 업로드 | 실제 이미지 검사, 재인코딩, private storage |
 | 채팅/오류 | 인증·schema·rate limit, 일반화 오류·로그 redaction |
+| 전송 암호화 | 운영 reverse proxy에서 HTTPS/WSS만 노출, 운영 Secure 쿠키·HSTS |
+| DB 최소 권한 | SQLite/업로드는 서비스 계정 전용 OS 권한, 외부 DB는 전용 CRUD 계정 |
 
 검증 대상 코드 SHA `38776631064db191923942b752357c7256756bf2`에서 최종 자동 검증은 146 passed/88.40%이며, Ruff, BasedPyright 오류 gate, Bandit, pip-audit, lockfile 검사도 PASS다. Playwright-managed Chromium fallback의 필수 브라우저 흐름과 12개 캡처의 visual A/B도 PASS다.
