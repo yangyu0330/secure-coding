@@ -64,6 +64,7 @@ uv lock --check
 
 - [요구사항 추적표](docs/requirements.md), [설계](docs/design.md), [위협 모델](docs/threat-model.md)
 - [보안 변경 기록](docs/security-change-log.md), [테스트 계획](docs/test-plan.md), [테스트 결과](docs/test-results.md)
+- [추가 보안 학습 및 잔여 위험](docs/security-study.md)
 - [유지보수](docs/maintenance.md), [AI 활용 기록](docs/ai-usage.md), [스타터 출처](STARTER_CODE.md)
 
 강의 PDF, 제출 PDF, 개인식별정보, `.env`, DB, 업로드, 로그와 캐시는 공개 Git에서 제외합니다.
