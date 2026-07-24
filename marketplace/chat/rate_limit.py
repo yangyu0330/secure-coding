@@ -1,4 +1,4 @@
-"""Bounded per-user sliding-window message limiter."""
+"""사용자별 용량 제한 슬라이딩 윈도 메시지 제한기."""
 
 from __future__ import annotations
 

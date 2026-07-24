@@ -20,7 +20,7 @@ from marketplace.wallet.services import (
 def test_transfer_when_competing_for_same_balance_prevents_double_spend(
     tmp_path: Path,
 ) -> None:
-    # Given
+    # 준비
     database_path = tmp_path / "wallet-concurrency.sqlite"
     overrides: RuntimeOverrides = {
         "SECRET_KEY": "test-wallet-concurrency-secret",
@@ -52,11 +52,11 @@ def test_transfer_when_competing_for_same_balance_prevents_double_spend(
             assert isinstance(result, (TransferSucceeded, InsufficientFunds))
             return result
 
-    # When
+    # 실행
     with ThreadPoolExecutor(max_workers=2) as executor:
         results = list(executor.map(attempt, commands))
 
-    # Then
+    # 확인
     assert sum(isinstance(result, TransferSucceeded) for result in results) == 1
     assert sum(isinstance(result, InsufficientFunds) for result in results) == 1
     with app.app_context():

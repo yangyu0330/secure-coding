@@ -1,4 +1,4 @@
-"""Secure marketplace application factory."""
+"""보안 중고거래 플랫폼 애플리케이션 팩토리."""
 
 from __future__ import annotations
 

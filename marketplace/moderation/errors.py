@@ -1,4 +1,4 @@
-"""Typed moderation failures handled at the HTTP boundary."""
+"""HTTP 경계에서 처리하는 타입 지정 운영 관리 오류."""
 
 from dataclasses import dataclass
 from typing import override

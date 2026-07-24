@@ -1,4 +1,4 @@
-"""Secure interactive administrator creation command."""
+"""안전한 대화형 관리자 생성 명령."""
 
 from typing import Final, cast
 

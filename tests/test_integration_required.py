@@ -8,7 +8,7 @@ from marketplace.models import Product, Report, ReportTarget, User, UserRole
 
 
 def test_factory_when_created_registers_every_required_feature(app: Flask) -> None:
-    # Given
+    # 준비
     expected_endpoints = {
         "auth.signup",
         "auth.login",
@@ -22,20 +22,20 @@ def test_factory_when_created_registers_every_required_feature(app: Flask) -> No
         "admin.report_list",
     }
 
-    # When
+    # 실행
     actual_endpoints = {rule.endpoint for rule in app.url_map.iter_rules()}
 
-    # Then
+    # 확인
     assert expected_endpoints <= actual_endpoints
 
 
 def test_factory_when_anonymous_exposes_public_and_protects_private_routes(
     app: Flask,
 ) -> None:
-    # Given
+    # 준비
     client = app.test_client()
 
-    # When
+    # 실행
     public_statuses = {
         "/": client.get("/").status_code,
         "/health": client.get("/health").status_code,
@@ -51,7 +51,7 @@ def test_factory_when_anonymous_exposes_public_and_protects_private_routes(
         "/admin/reports": client.get("/admin/reports").status_code,
     }
 
-    # Then
+    # 확인
     assert set(public_statuses.values()) == {200}
     assert private_statuses["/chat"] == 401
     assert private_statuses["/wallet"] == 302
@@ -62,15 +62,15 @@ def test_factory_when_anonymous_exposes_public_and_protects_private_routes(
 def test_public_templates_when_rendered_use_korean_labels_and_shared_controls(
     app: Flask,
 ) -> None:
-    # Given
+    # 준비
     client = app.test_client()
 
-    # When
+    # 실행
     login = client.get("/auth/login")
     user_search = client.get("/users/search")
     products = client.get("/products/")
 
-    # Then
+    # 확인
     assert b"Log in" not in login.data
     assert "사용자명".encode() in login.data
     assert "비밀번호".encode() in login.data
@@ -83,13 +83,13 @@ def test_public_templates_when_rendered_use_korean_labels_and_shared_controls(
 def test_factory_when_browser_requests_unknown_page_returns_safe_error(
     app: Flask,
 ) -> None:
-    # Given
+    # 준비
     client = app.test_client()
 
-    # When
+    # 실행
     response = client.get("/does-not-exist")
 
-    # Then
+    # 확인
     assert response.status_code == 404
     assert b"Traceback" not in response.data
     assert b"SECRET_KEY" not in response.data
@@ -98,7 +98,7 @@ def test_factory_when_browser_requests_unknown_page_returns_safe_error(
 def test_required_flow_when_two_users_exist_reaches_every_user_surface(
     app: Flask,
 ) -> None:
-    # Given
+    # 준비
     client = app.test_client()
     other_client = app.test_client()
     credential = "Long-password-123"
@@ -121,7 +121,7 @@ def test_required_flow_when_two_users_exist_reaches_every_user_surface(
         assert bob is not None
         bob_id = bob.id
 
-    # When
+    # 실행
     login = client.post(
         "/auth/login",
         data={"username": "Alice", "password": credential},
@@ -161,7 +161,7 @@ def test_required_flow_when_two_users_exist_reaches_every_user_surface(
     )
     logout = client.post("/auth/logout")
 
-    # Then
+    # 확인
     assert login.status_code == 302
     assert create_product.status_code == 302
     assert search.status_code == 200
@@ -187,7 +187,7 @@ def test_required_flow_when_two_users_exist_reaches_every_user_surface(
 def test_admin_when_recently_reauthenticated_can_open_every_management_list(
     app: Flask,
 ) -> None:
-    # Given
+    # 준비
     now = datetime.now(UTC).replace(tzinfo=None)
     with app.app_context():
         admin = User.with_password("Admin", "Long-password-123")
@@ -220,14 +220,14 @@ def test_admin_when_recently_reauthenticated_can_open_every_management_list(
         browser_session["reauthenticated_at"] = now.isoformat()
         browser_session["reauth_session_version"] = session_version
 
-    # When
+    # 실행
     responses = (
         client.get("/admin/reports"),
         client.get("/admin/users"),
         client.get("/admin/products"),
     )
 
-    # Then
+    # 확인
     assert tuple(response.status_code for response in responses) == (200, 200, 200)
     assert all(b'class="table-scroll"' in response.data for response in responses)
     assert all(b'class="data-table"' in response.data for response in responses)

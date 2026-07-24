@@ -1,4 +1,4 @@
-"""Flask-Login account and session revocation hooks."""
+"""Flask-Login 계정 및 세션 폐기 훅."""
 
 from __future__ import annotations
 

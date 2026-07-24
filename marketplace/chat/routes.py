@@ -1,4 +1,4 @@
-"""Authorized chat page and history queries."""
+"""인가된 채팅 화면 및 대화 기록 조회."""
 
 from __future__ import annotations
 

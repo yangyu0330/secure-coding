@@ -1,4 +1,4 @@
-"""Authenticated wallet HTTP routes."""
+"""인증된 지갑 HTTP 경로."""
 
 from __future__ import annotations
 

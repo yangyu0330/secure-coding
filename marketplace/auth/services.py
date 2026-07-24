@@ -1,4 +1,4 @@
-"""Credential verification and session-proof services."""
+"""자격 증명 검증 및 세션 증명 서비스."""
 
 from __future__ import annotations
 

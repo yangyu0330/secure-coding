@@ -1,4 +1,4 @@
-"""Typed request-boundary parsers for reporting and moderation."""
+"""신고 및 운영 관리를 위한 타입 지정 요청 경계 파서."""
 
 from __future__ import annotations
 

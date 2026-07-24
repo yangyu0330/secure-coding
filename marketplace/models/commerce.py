@@ -1,4 +1,4 @@
-"""Product and wallet ledger entities."""
+"""상품 및 지갑 원장 엔터티."""
 
 from __future__ import annotations
 

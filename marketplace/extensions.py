@@ -1,4 +1,4 @@
-"""Shared Flask extension instances."""
+"""공유 Flask 확장 인스턴스."""
 
 from flask_login import LoginManager
 from flask_migrate import Migrate

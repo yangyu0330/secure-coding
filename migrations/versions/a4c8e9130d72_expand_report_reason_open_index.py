@@ -1,10 +1,10 @@
-"""Expand report reasons and enforce one open report per target."""
+"""신고 사유 길이를 늘리고 대상별 열린 신고를 하나로 제한한다."""
 
 from alembic import op
 import sqlalchemy as sa
 
 
-# revision identifiers, used by Alembic.
+# Alembic이 사용하는 리비전 식별자
 revision = "a4c8e9130d72"
 down_revision = "321173b7c45b"
 branch_labels = None
@@ -15,7 +15,7 @@ OPEN_REPORT_INDEX = "uq_reports_open_reporter_target"
 
 
 def upgrade() -> None:
-    """Widen report reasons and add the partial open-report uniqueness rule."""
+    """신고 사유 길이를 늘리고 열린 신고 부분 고유 규칙을 추가한다."""
     with op.batch_alter_table("reports", schema=None) as batch_op:
         batch_op.alter_column(
             "reason",
@@ -35,7 +35,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Remove the open-report rule and restore the prior reason length."""
+    """열린 신고 규칙을 제거하고 기존 신고 사유 길이로 복구한다."""
     op.drop_index(OPEN_REPORT_INDEX, table_name="reports")
 
     with op.batch_alter_table("reports", schema=None) as batch_op:

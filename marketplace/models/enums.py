@@ -1,4 +1,4 @@
-"""Closed domain variants persisted by the marketplace."""
+"""플랫폼에 저장되는 제한된 도메인 열거형."""
 
 from enum import StrEnum, unique
 

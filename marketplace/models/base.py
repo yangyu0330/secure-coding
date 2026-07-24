@@ -1,4 +1,4 @@
-"""Common model types and UTC timestamps."""
+"""공통 모델 타입과 UTC 타임스탬프."""
 
 from __future__ import annotations
 

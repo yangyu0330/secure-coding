@@ -1,4 +1,4 @@
-"""Application security registrations."""
+"""애플리케이션 보안 구성 등록."""
 
 from marketplace.security.headers import register_security_headers
 from marketplace.security.logging import configure_logging

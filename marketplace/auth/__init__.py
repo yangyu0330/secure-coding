@@ -1,4 +1,4 @@
-"""Authentication blueprint and CLI registration surface."""
+"""인증 블루프린트와 CLI 등록 인터페이스."""
 
 from marketplace.auth.cli import register_auth_cli
 from marketplace.auth.routes import auth_bp

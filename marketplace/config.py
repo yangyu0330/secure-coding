@@ -1,4 +1,4 @@
-"""Environment configuration with fail-closed secret handling."""
+"""안전 실패 방식의 비밀값 처리를 적용한 환경 설정."""
 
 from __future__ import annotations
 

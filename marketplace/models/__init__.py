@@ -1,4 +1,4 @@
-"""Public domain model surface."""
+"""공개 도메인 모델 인터페이스."""
 
 from marketplace.models.commerce import Product, WalletTransfer
 from marketplace.models.communication import AuditLog, ChatMessage, Report

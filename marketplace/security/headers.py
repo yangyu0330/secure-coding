@@ -1,4 +1,4 @@
-"""Response hardening policy."""
+"""응답 보안 강화 정책."""
 
 from typing import Final
 

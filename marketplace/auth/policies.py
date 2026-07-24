@@ -1,4 +1,4 @@
-"""Authorization decorators for account-sensitive routes."""
+"""계정 민감 경로에 적용하는 인가 데코레이터."""
 
 from __future__ import annotations
 

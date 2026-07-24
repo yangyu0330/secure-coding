@@ -1,4 +1,4 @@
-"""Authenticated Socket.IO chat event handlers."""
+"""인증된 Socket.IO 채팅 이벤트 처리기."""
 
 from __future__ import annotations
 

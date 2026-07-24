@@ -1,4 +1,4 @@
-"""Authentication and user-profile HTTP routes."""
+"""인증 및 사용자 프로필 HTTP 경로."""
 
 from __future__ import annotations
 

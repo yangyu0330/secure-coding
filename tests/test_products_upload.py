@@ -63,11 +63,11 @@ def test_upload_when_png_is_valid_stores_clean_canonical_image(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "image-owner")
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={
@@ -79,7 +79,7 @@ def test_upload_when_png_is_valid_stores_clean_canonical_image(
         content_type="multipart/form-data",
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     stored = list(upload_dir(products_app).iterdir())
     assert len(stored) == 1
@@ -95,11 +95,11 @@ def test_upload_when_jpeg_has_exif_applies_orientation_and_removes_metadata(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "jpeg-owner")
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={
@@ -111,7 +111,7 @@ def test_upload_when_jpeg_has_exif_applies_orientation_and_removes_metadata(
         content_type="multipart/form-data",
     )
 
-    # Then
+    # 확인
     assert response.status_code == 302
     stored = list(upload_dir(products_app).iterdir())
     assert stored[0].suffix == ".jpg"
@@ -135,11 +135,11 @@ def test_upload_when_image_is_invalid_returns_400_and_stores_nothing(
     filename: str,
     content_type: str,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, filename)
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={
@@ -151,7 +151,7 @@ def test_upload_when_image_is_invalid_returns_400_and_stores_nothing(
         content_type="multipart/form-data",
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     assert not upload_dir(products_app).exists() or list(upload_dir(products_app).iterdir()) == []
     with products_app.app_context():
@@ -162,12 +162,12 @@ def test_upload_when_payload_exceeds_three_mib_returns_400(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "oversize-owner")
     login(products_client, owner_id)
     payload = b"\x89PNG\r\n\x1a\n" + b"x" * (3 * 1024 * 1024)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={
@@ -179,7 +179,7 @@ def test_upload_when_payload_exceeds_three_mib_returns_400(
         content_type="multipart/form-data",
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     assert not upload_dir(products_app).exists()
 
@@ -188,11 +188,11 @@ def test_upload_when_pixel_count_exceeds_ceiling_returns_400(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "bomb-owner")
     login(products_client, owner_id)
 
-    # When
+    # 실행
     response = products_client.post(
         "/products/create",
         data={
@@ -204,7 +204,7 @@ def test_upload_when_pixel_count_exceeds_ceiling_returns_400(
         content_type="multipart/form-data",
     )
 
-    # Then
+    # 확인
     assert response.status_code == 400
     assert not upload_dir(products_app).exists()
 
@@ -212,10 +212,10 @@ def test_upload_when_pixel_count_exceeds_ceiling_returns_400(
 def test_image_route_when_key_has_path_traversal_returns_404(
     products_client: FlaskClient,
 ) -> None:
-    # Given / When
+    # 준비 / 실행
     response = products_client.get("/products/images/..%2F..%2Fsecret.png")
 
-    # Then
+    # 확인
     assert response.status_code == 404
 
 
@@ -223,7 +223,7 @@ def test_image_route_when_product_is_active_returns_image(
     products_app: Flask,
     products_client: FlaskClient,
 ) -> None:
-    # Given
+    # 준비
     owner_id = add_user(products_app, "serve-owner")
     login(products_client, owner_id)
     create_response = products_client.post(
@@ -239,21 +239,21 @@ def test_image_route_when_product_is_active_returns_image(
     location = create_response.headers["Location"]
     product_id = location.rsplit("/", maxsplit=1)[-1]
 
-    # When
+    # 실행
     response = products_client.get(f"/products/images/{product_id}.png")
 
-    # Then
+    # 확인
     assert response.status_code == 200
     assert response.mimetype == "image/png"
 
 
 def test_upload_folder_when_resolved_is_outside_static_root(products_app: Flask) -> None:
-    # Given
+    # 준비
     assert products_app.static_folder is not None
     static_root = Path(products_app.static_folder).resolve()
 
-    # When
+    # 실행
     private_root = upload_dir(products_app).resolve()
 
-    # Then
+    # 확인
     assert not private_root.is_relative_to(static_root)

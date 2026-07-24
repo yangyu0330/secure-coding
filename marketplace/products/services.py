@@ -1,4 +1,4 @@
-"""Product persistence and bounded ORM search."""
+"""상품 영속화 및 결과 수가 제한된 ORM 검색."""
 
 from __future__ import annotations
 
