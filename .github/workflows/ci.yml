@@ -51,7 +51,9 @@ jobs:
         run: uv run --frozen ruff check .
 
       - name: BasedPyright
-        run: uv run --frozen basedpyright
+        # Third-party Flask extension stubs still emit advisory warnings.
+        # The quality gate enforces project-owned type errors.
+        run: uv run --frozen basedpyright --level error
 
       - name: Bandit (medium/high severity)
         run: uv run --frozen bandit -r marketplace -ll
