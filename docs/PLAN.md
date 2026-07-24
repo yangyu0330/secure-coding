@@ -1,42 +1,11 @@
-# Tiny Second-hand Shopping Platform
+# 개발 과정 요약
 
-## Objective
+이 프로젝트는 강의 예제의 보안 약점을 재현 가능한 테스트로 확인하고 최소 수정으로 보완하는 순서로 진행했다.
 
-Complete a Flask-based second-hand shopping platform by reproducing and fixing security weaknesses in the instructor starter while delivering the seven required slide features and a verifiable end-to-end development process.
+1. 강의 자료와 스타터 출처를 로컬 전용으로 보관하고 public Git 범위를 분리했다.
+2. 요구사항·위협 모델·보안 기준선을 작성했다.
+3. 계정/세션, 상품/업로드/검색, 채팅, 데모 포인트 송금, 신고/관리자를 구현했다.
+4. 블루프린트·보안 헤더·오류 처리를 통합했다.
+5. 자동 테스트와 Playwright-managed Chromium 브라우저 흐름을 실제 실행했다.
 
-## Constraints
-
-- Use a public repository whose default branch is `main`.
-- Do not publish course PDFs, submission PDFs, environment variables, databases, uploaded images, or personal information in Git history.
-- Use Python 3.12 as the baseline and pass Ubuntu CI on Python 3.12 and 3.13.
-- Use Flask 3.1, SQLAlchemy ORM, Flask-Login, Flask-WTF, Flask-SocketIO, Argon2id, Pillow, and pytest.
-- Exclude real-money transactions, external AI APIs, OAuth, email verification, and always-on cloud deployment.
-- Complete every implementation unit only after test-first work, independent verification, real-surface QA, and evidence capture.
-
-## Work plan
-
-- **T01**: Isolate course material locally and prepare the GitHub repository, project plan, and starter provenance.
-- **T02**: Create a requirements traceability matrix, threat model, design, design system, and secure Flask foundation.
-- **T03**: Implement accounts, sessions, reauthentication, profiles, and administrator creation.
-- **T04**: Implement product CRUD, search, and safe image upload.
-- **T05**: Implement authenticated public/direct chat with chat rate limiting.
-- **T06**: Implement demo-point transfers with atomicity, duplicate prevention, and reauthentication.
-- **T07**: Implement reports, administrator review, hiding, suspension, and audit logs.
-- **T08**: Integrate the UI, responsive states, accessibility, security headers, and error handling.
-- **T09**: Complete automated tests, security checks, CI, CodeQL, and Dependabot configuration.
-- **T10**: Complete the README, full development-process documentation, security-change log, and AI-use log.
-
-## Final verification wave
-
-- **V01**: Finish real browser functional QA and visual QA at 375/768/1280, then fix every defect found.
-- **V02**: Verify pytest/coverage, Ruff, basedpyright, Bandit, pip-audit, Ubuntu CI, and public-repository state.
-- **V03**: Generate the Korean final-report PDF and inspect every rendered page, filename, links, and personal-information exposure.
-- **V04**: Run five review-work lanes and runtime debugging audit for the final SHA, then verify tags and the remote tree.
-
-## Acceptance criteria
-
-- The seven slide features—sign-up, products, user communication, report/block, transfer, search, and administration—work in the actual UI and server.
-- Regression tests cover password handling, CSRF, authentication/authorization, sessions, file upload, XSS/SQLi, chat, transfers, report abuse, and error/log boundaries.
-- Target at least 85% line coverage, zero Bandit High/Medium findings, zero known vulnerable dependencies, and zero unresolved CodeQL High/Critical findings.
-- README setup reproduces the application in a clean environment and never includes default account credentials or passwords.
-- The final report uses only real code, Git diff, test, and QA evidence, and includes accurate public-repository links and the submission filename.
+검증 대상 코드 SHA는 `6882f58d3dec42ca8fda46027a2491c1a24d4292`다. 결과는 [test-results.md](test-results.md), 보안 전후 비교는 [security-change-log.md](security-change-log.md)에 기록한다.

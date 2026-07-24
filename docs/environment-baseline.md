@@ -11,4 +11,4 @@ Captured on 2026-07-24 (Asia/Seoul) before application implementation.
 
 ## Verification fallback
 
-Do not force a system-level WSL change for this project. Local development uses Windows Python 3.12. Ubuntu compatibility will be verified in GitHub Actions using Ubuntu runners for Python 3.12 and 3.13.
+Do not force a system-level WSL change for this project. Local development uses Windows Python 3.12. The README provides equivalent WSL Ubuntu bootstrap commands for a clean Python 3.12 environment.
