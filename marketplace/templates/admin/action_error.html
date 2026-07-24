@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}관리 작업 실패{% endblock %}
+{% block content %}
+<section class="showcase" aria-labelledby="action-error-title">
+  <div class="alert alert--error" role="alert">
+    <h1 id="action-error-title">관리 작업을 완료하지 못했습니다.</h1>
+    <p>{{ error }}</p>
+  </div>
+  <a class="button button--secondary" href="{{ url_for('admin.report_list') }}">관리 화면으로 돌아가기</a>
+</section>
+{% endblock %}

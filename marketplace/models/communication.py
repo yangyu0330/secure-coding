@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, String, Text, func
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from marketplace.models.base import Model, TimestampMixin
@@ -41,8 +41,18 @@ class Report(TimestampMixin, Model):
 
     __tablename__ = "reports"
     __table_args__ = (
+        CheckConstraint("length(reason) <= 1000", name="ck_reports_reason_max_length"),
         Index("ix_reports_status_created", "status", "created_at"),
         Index("ix_reports_target", "target_type", "target_id"),
+        Index(
+            "uq_reports_open_reporter_target",
+            "reporter_id",
+            "target_type",
+            "target_id",
+            unique=True,
+            sqlite_where=text("status = 'OPEN'"),
+            postgresql_where=text("status = 'OPEN'"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -53,7 +63,7 @@ class Report(TimestampMixin, Model):
         Enum(ReportTarget, native_enum=False), nullable=False
     )
     target_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
-    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    reason: Mapped[str] = mapped_column(String(1000), nullable=False)
     status: Mapped[ReportStatus] = mapped_column(
         Enum(ReportStatus, native_enum=False), nullable=False, default=ReportStatus.OPEN
     )

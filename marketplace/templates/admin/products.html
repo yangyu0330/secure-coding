@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}상품 관리{% endblock %}
+{% block content %}
+<section class="showcase" aria-labelledby="products-title">
+  <div class="showcase__intro"><p class="showcase__eyebrow">관리자</p><h1 id="products-title">상품 관리</h1></div>
+  {% if pagination is none %}
+    <div class="alert alert--error" role="alert">invalid_page</div>
+  {% elif pagination.items %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">상품명</th><th scope="col">가격</th><th scope="col">상태</th><th scope="col">처리</th></tr></thead>
+        <tbody>
+          {% for product in pagination.items %}
+            <tr>
+              <td>{{ product.title }}</td><td>{{ "{:,}".format(product.price_points) }}</td>
+              <td>{{ "게시 중" if product.is_active else "숨김" }}</td>
+              <td>
+                {% if product.is_active %}
+                  <form method="post" action="{{ url_for('admin.hide', product_id=product.id) }}">
+                    {{ csrf_field() }}<button class="button button--danger" type="submit">숨김</button>
+                  </form>
+                {% else %}처리 완료{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">상품이 없습니다.</p>
+  {% endif %}
+</section>
+{% endblock %}
