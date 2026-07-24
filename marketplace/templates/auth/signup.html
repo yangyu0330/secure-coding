@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Create account</h1>
+<form method="post" action="{{ url_for('auth.signup') }}">
+  {{ form.hidden_tag() }}
+  <label>{{ form.username.label }} {{ form.username(autocomplete="username", maxlength="20") }}</label>
+  <label>{{ form.password.label }} {{ form.password(autocomplete="new-password", maxlength="128") }}</label>
+  <label>{{ form.confirm.label }} {{ form.confirm(autocomplete="new-password", maxlength="128") }}</label>
+  <button type="submit">Create account</button>
+</form>
+{% endblock %}
