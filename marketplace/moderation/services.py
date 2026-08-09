@@ -57,7 +57,8 @@ def create_report(reporter: User, submission: ReportSubmission) -> Report:
         raise TargetRejectedError(REPORT_REJECTED)
     if not _report_target_exists(submission):
         raise TargetRejectedError(REPORT_REJECTED)
-    day_start, day_end = utc_day_bounds(auth_now())
+    now = auth_now()
+    day_start, day_end = utc_day_bounds(now)
     daily_count = db.session.scalar(
         select(func.count())
         .select_from(Report)
@@ -80,6 +81,8 @@ def create_report(reporter: User, submission: ReportSubmission) -> Report:
     if duplicate is not None:
         raise DuplicateReportError(OPEN_REPORT_EXISTS)
     report = Report()
+    # 일일 제한을 계산한 UTC 시각을 기록해 DB 기본 시각과 기준이 어긋나지 않게 한다.
+    report.created_at = now
     report.reporter_id = reporter.id
     report.target_type = submission.target_type
     report.target_id = submission.target_id
